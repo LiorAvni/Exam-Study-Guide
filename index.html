@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מדריך לימוד לבחינה — מערכת ניהול ספרייה | ליאור אבני</title>
+  <meta name="description" content="מדריך לימוד מלא ומעמיק לבחינת עבודת הגמר — הסברים, קוד, וניסוחים לדיבור מול הבוחן." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Rubik:wght@500;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="progress-bar"></div>
+
+  <!-- mobile top bar -->
+  <div class="mobile-bar">
+    <button id="menu-toggle" aria-label="תפריט">☰</button>
+    <span class="mobile-title">מדריך לימוד לבחינה</span>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="layout">
+    <!-- ─────────── SIDEBAR ─────────── -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <div class="brand">מדריך לימוד 📚</div>
+        <div class="brand-sub">Library Management System</div>
+      </div>
+
+      <nav class="toc">
+        <div class="toc-group">התחלה</div>
+        <a class="toc-link" href="#overview">סקירה — איך ללמוד מהדף</a>
+        <a class="toc-link" href="#order">סדר הדיבור מול הבוחן</a>
+
+        <div class="toc-group">יסודות</div>
+        <a class="toc-link" href="#architecture">ארכיטקטורה ו‑WCF</a>
+        <a class="toc-link" href="#layers">חמש שכבות השרת</a>
+        <a class="toc-link" href="#database">מסד הנתונים</a>
+
+        <div class="toc-group">הדגמה ו‑UI</div>
+        <a class="toc-link" href="#demo">ההדגמה — WPF · WEB · MAUI</a>
+        <a class="toc-link" href="#ui-concepts">מושגי UI מרכזיים</a>
+
+        <div class="toc-group">ליבה טכנית</div>
+        <a class="toc-link" href="#changes"><span class="star">⭐</span> ChangeEntity ו‑SaveChanges</a>
+        <a class="toc-link" href="#pbkdf2"><span class="star">⭐</span> הצפנת סיסמאות PBKDF2</a>
+        <a class="toc-link" href="#sqlinjection"><span class="star">⭐</span> מניעת SQL Injection</a>
+        <a class="toc-link" href="#async"><span class="star">⭐</span> קוד אסינכרוני</a>
+        <a class="toc-link" href="#ai"><span class="star">⭐</span> בינה מלאכותית</a>
+        <a class="toc-link" href="#inheritance">ירושה ופולימורפיזם</a>
+        <a class="toc-link" href="#other-ext">Delegate · UserControl · Converter</a>
+
+        <div class="toc-group">Workflows</div>
+        <a class="toc-link" href="#wf-addbook"><span class="star">⭐</span> הוספת ספר (מלא)</a>
+        <a class="toc-link" href="#wf-login">התחברות (Login)</a>
+        <a class="toc-link" href="#wf-borrow">השאלה והחזרה</a>
+
+        <div class="toc-group">לסיום</div>
+        <a class="toc-link" href="#decisions">החלטות תכנון ונק' תורפה</a>
+        <a class="toc-link" href="#glossary">מילון מונחים</a>
+      </nav>
+
+      <div class="legend">
+        <div class="legend-item"><span class="legend-chip" style="background:linear-gradient(90deg,#8c15e9,#2e73ea)"></span> נושא להעמקה בדיבור</div>
+        <div class="legend-item"><span class="legend-chip" style="background:#2e73ea"></span> נושא בינוני</div>
+        <div class="legend-item"><span class="legend-chip" style="background:#0fb5ab"></span> אזכור קצר</div>
+        <div class="legend-item"><span class="legend-chip" style="background:#5b6b8c"></span> רק אם נשאל</div>
+      </div>
+    </aside>
+
+    <!-- ─────────── CONTENT ─────────── -->
+    <main class="content">
+      <header class="hero">
+        <div class="hero-eyebrow">// מדריך לימוד אישי · ליאור אבני · עבודת גמר 5 יח״ל</div>
+        <h1>כל מה שצריך לדעת<br />כדי לשלוט בבחינה</h1>
+        <p class="hero-lead">הסברים מלאים, <span>קוד אמיתי מהפרויקט</span>, וניסוחים מוכנים לדיבור מול הבוחן.</p>
+        <div class="hero-note">
+          <p><strong>הדף הזה הוא בשבילך.</strong> הוא לא טיוטה של דף עזר — הוא מאגר הידע המלא. קרא, הבן, וסמן לעצמך את מה שחשוב; ממנו תנסח בעצמך את דף העזר הקצר שתביא לבחינה.</p>
+          <p>כל נושא בנוי משני חלקים: <strong>«מה צריך לדעת»</strong> (ההסבר המלא, כדי שתבין לעומק ותוכל לענות על כל שאלה) ואז <strong>«מה אני אומר»</strong> (ניסוח מסודר לדיבור מול הבוחן). הקוד מובא כפי שהוא בפרויקט — אפשר להעתיק עם כפתור «העתק».</p>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><span class="hstat-num">3</span><span class="hstat-lbl">לקוחות (WPF · WEB · MAUI)</span></div>
+          <div class="hstat"><span class="hstat-num">5</span><span class="hstat-lbl">שכבות בשרת</span></div>
+          <div class="hstat"><span class="hstat-num">17</span><span class="hstat-lbl">טבלאות במסד</span></div>
+          <div class="hstat"><span class="hstat-num">9</span><span class="hstat-lbl">הרחבות (סעיף 9–10)</span></div>
+        </div>
+      </header>
+
+<!-- ═══════════════ OVERVIEW ═══════════════ -->
+      <section class="section" id="overview">
+        <div class="section-head">
+          <span class="kicker">סקירה</span>
+          <h2>איך ללמוד מהדף הזה</h2>
+        </div>
+        <p class="section-lead">המטרה: שתבין את הפרויקט שלך כל כך טוב, שתוכל לדבר עליו 30 דקות בביטחון ולענות על כל שאלה — גם על דברים שלא תכננת לדבר עליהם.</p>
+
+        <div class="box box-know">
+          <span class="box-tag">המבנה של כל נושא</span>
+          <ul class="clean-ul">
+            <li><strong>מה צריך לדעת</strong> — ההסבר המלא: מה זה, איך זה עובד, ולמה בחרתי בזה. זה החלק שמכין אותך לשאלות.</li>
+            <li><strong>הקוד</strong> — קטעי הקוד האמיתיים מהפרויקט, עם הסבר שורה‑שורה לדברים החשובים.</li>
+            <li><strong>מה אני אומר</strong> — ניסוח מסודר וזורם לדיבור מול הבוחן, כדי שלא תיתקע על המילים.</li>
+          </ul>
+        </div>
+
+        <div class="box box-deep">
+          <span class="box-tag">דרגות העומק (התגיות הצבעוניות)</span>
+          <p>ליד כל נושא יש תגית שאומרת כמה זמן/עומק להשקיע בו בדיבור:</p>
+          <p>
+            <span class="depth depth-deep">להעמקה</span> — נושא שתדבר עליו בהרחבה, צפה לשאלות מעמיקות.&nbsp;&nbsp;
+            <span class="depth depth-some">בינוני</span> — תזכיר ותסביר בקצרה.&nbsp;&nbsp;
+            <span class="depth depth-mention">אזכור</span> — משפט אחד.&nbsp;&nbsp;
+            <span class="depth depth-ifasked">אם נשאל</span> — לא תיזום, אבל תהיה מוכן.
+          </p>
+        </div>
+
+        <div class="callout callout-tip">
+          <div class="callout-title">טיפ זהב</div>
+          <p>אסור לך לדעת רק «מה» עשית — אתה צריך לדעת «למה». הבוחן יעריך הרבה יותר משפט כמו «בחרתי ב‑instance ולא static כי השרת מטפל בכמה לקוחות במקביל» מאשר תיאור יבש של מה הקוד עושה. לאורך הדף, שים לב לכל קטע «למה».</p>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ ORDER OF SPEAKING ═══════════════ -->
+      <section class="section" id="order">
+        <div class="section-head">
+          <span class="kicker">סדר הדיבור</span>
+          <h2>מה אני עושה ב‑30 הדקות <span class="muted">— מפת דרכים</span></h2>
+        </div>
+        <p class="section-lead">זהו השלד של השיחה. בכל שלב, קישור לחלק הרלוונטי בדף שבו מופיע ההסבר המלא והניסוחים.</p>
+
+        <div class="table-wrap">
+          <table class="timeline-table">
+            <thead>
+              <tr><th style="width:90px">זמן</th><th>שלב</th><th>מה עושים ומה מראים</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="t-time">0–2׳</td>
+                <td><strong>פתיחה</strong></td>
+                <td>מציג בקצרה: מה המערכת, שלושת סוגי המשתמשים (חבר / ספרן / מנהל), ושלושת הלקוחות על אותו שרת WCF. (<a href="#architecture">ארכיטקטורה</a>)</td>
+              </tr>
+              <tr>
+                <td class="t-time">2–12׳</td>
+                <td><strong>הדגמה חיה</strong></td>
+                <td>מפעיל את ה‑Host (השרת) ואז את לקוח ה‑WPF. מתחבר, מסתובב בדשבורד, מחפש ספר, מבצע פעולה. מזכיר בקצרה את לקוח ה‑WEB וה‑MAUI. (<a href="#demo">ההדגמה</a>)</td>
+              </tr>
+              <tr>
+                <td class="t-time">12–22׳</td>
+                <td><strong>הסבר על הקוד</strong></td>
+                <td>עובר לקוד ומסביר את העקרונות: השכבות, מנגנון ה‑changes, ההרחבות (הצפנה, AI, SQL Injection, אסינכרוני). (<a href="#layers">שכבות</a> · <a href="#changes">changes</a> · הרחבות)</td>
+              </tr>
+              <tr>
+                <td class="t-time">22–28׳</td>
+                <td><strong>Workflow מלא</strong></td>
+                <td>בוחר פעולה אחת מייצגת — «הוספת ספר» — ועובר עליה מקצה לקצה: מהלחיצה ב‑WPF, דרך ה‑Service, ה‑DAL, ה‑changes וה‑SaveChanges, ובחזרה. (<a href="#wf-addbook">Workflow הוספת ספר</a>)</td>
+              </tr>
+              <tr>
+                <td class="t-time">28–30׳</td>
+                <td><strong>סיכום ושאלות</strong></td>
+                <td>מסכם את החלטות התכנון המרכזיות; עונה על שאלות. (<a href="#decisions">החלטות תכנון</a>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-key">
+          <div class="callout-title">המסר המרכזי שלך</div>
+          <p>«בניתי מערכת אמיתית בארכיטקטורת שרת‑לקוח רב‑שכבתית, עם הפרדה נקייה בין השכבות, אבטחה אמיתית, ושלושה לקוחות שונים שמדברים עם אותו שרת. אני מבין כל שורה — לא רק איך, אלא למה.»</p>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ ARCHITECTURE ═══════════════ -->
+      <section class="section" id="architecture">
+        <div class="section-head">
+          <span class="kicker">יסודות</span>
+          <h2>ארכיטקטורה: שרת‑לקוח ו‑WCF <span class="depth depth-deep">להעמקה</span></h2>
+        </div>
+        <p class="section-lead">זה הבסיס של כל הפרויקט. אם תבין את זה היטב, כל השאר מתחבר.</p>
+
+        <div class="box box-know">
+          <span class="box-tag">מה צריך לדעת — התמונה הגדולה</span>
+          <p>המערכת בנויה בארכיטקטורת <strong>שרת‑לקוח (Client‑Server)</strong>. יש <strong>שרת מרכזי אחד</strong> שמחזיק את כל הלוגיקה ואת הגישה למסד הנתונים, ו<strong>שלושה לקוחות שונים</strong> שמתחברים אליו ומבקשים ממנו פעולות:</p>
+          <ul class="clean-ul">
+            <li><strong>לקוח WPF</strong> — אפליקציית שולחן עבודה מלאה, לכל סוגי המשתמשים (חבר, ספרן, מנהל). זה הלקוח העיקרי.</li>
+            <li><strong>לקוח WEB (Blazor Server)</strong> — פורטל לחברים בלבד: התחברות + דשבורד מידע.</li>
+            <li><strong>לקוח Mobile (‎.NET MAUI‎, אנדרואיד)</strong> — גם הוא לחברים בלבד: התחברות + דשבורד.</li>
+          </ul>
+          <p>שלושת הלקוחות מדברים עם <strong>אותו שרת בדיוק</strong>, דרך אותו ממשק שירות. היתרון הגדול: הלוגיקה והאבטחה נמצאות במקום אחד בשרת — הלקוחות הם רק «תצוגה». אם אני משנה חוק עסקי בשרת, כל שלושת הלקוחות מקבלים את השינוי בלי לגעת בהם.</p>
+        </div>
+
+        <div class="box box-deep">
+          <span class="box-tag">מה זה WCF — ולמה השתמשתי בו</span>
+          <p><strong>WCF (Windows Communication Foundation)</strong> היא טכנולוגיה של מיקרוסופט לבניית <strong>שירותים (Services)</strong> — תוכנה שרצה על מחשב אחד ומאפשרת לתוכנות אחרות (הלקוחות) לקרוא לפונקציות שלה דרך הרשת, כאילו היו פונקציות מקומיות.</p>
+          <p class="sub-h">איך זה עובד אצלי בפועל:</p>
+          <ul class="clean-ul">
+            <li><strong>חוזה השירות (Service Contract)</strong> — ממשק בשם <code>IService1</code> שמסומן ב‑<code>[ServiceContract]</code>, וכל פעולה בו מסומנת ב‑<code>[OperationContract]</code>. זוהי «רשימת הפעולות» שהשרת מציע ללקוחות.</li>
+            <li><strong>המימוש</strong> — מחלקה <code>Service1</code> שמממשת את <code>IService1</code> בפועל.</li>
+            <li><strong>ה‑Binding</strong> — בחרתי ב‑<code>basicHttpBinding</code>: תקשורת מעל HTTP, פשוטה ויציבה, שעובדת מצוין מול לקוחות מסוגים שונים (Desktop, Web, Mobile).</li>
+            <li><strong>ה‑Endpoint (נקודת הקצה)</strong> — כתובת שאליה הלקוחות מתחברים (IP + פורט 8733). מוגדרת ב‑<code>App.config</code>.</li>
+          </ul>
+          <p class="sub-h">למה WCF ולא, למשל, גישה ישירה ל‑DB מכל לקוח?</p>
+          <ul class="clean-ul">
+            <li><strong>אבטחה</strong> — שום לקוח לא נוגע ישירות במסד הנתונים. הכול עובר דרך השרת, שבודק הרשאות בכל קריאה.</li>
+            <li><strong>שכבה אחת של לוגיקה</strong> — אין שכפול קוד בין שלושת הלקוחות.</li>
+            <li><strong>ריבוי לקוחות</strong> — אותו חוזה משרת WPF, WEB ו‑Mobile.</li>
+          </ul>
+        </div>
+
+        <p class="subhead">החוזה — <code>IService1</code> <span class="muted">דוגמה מהקוד</span></p>
+        <p>כל פעולה היא <code>[OperationContract]</code>. כך נראים כמה מהפעולות:</p>
+        <div class="code-block" data-file="LibraryManagementSystemHost / IService1.cs">
+<pre><code><span class="k">namespace</span> LibraryManagementSystemHost
+{
+    [<span class="t">ServiceContract</span>]
+    <span class="k">public</span> <span class="k">interface</span> <span class="t">IService1</span>
+    {
+        [<span class="t">OperationContract</span>]
+        <span class="t">AuthResultDto</span> Login(<span class="k">string</span> email, <span class="k">string</span> password);
+
+        [<span class="t">OperationContract</span>]
+        <span class="k">string</span> AddBook(<span class="k">string</span> performedByUserId, <span class="k">string</span> title, <span class="k">string</span> isbn, <span class="k">string</span> publisherId,
+            <span class="k">int</span>? publicationYear, <span class="k">string</span> categoryId, <span class="k">string</span> description,
+            <span class="k">string</span>[] authorIds, <span class="k">int</span> numberOfCopies, <span class="k">string</span> location);
+
+        [<span class="t">OperationContract</span>]
+        <span class="t">BookSearchRowList</span> SearchBooks(<span class="k">string</span> searchText, <span class="k">bool</span>? onlyAvailable, <span class="k">bool</span> onlyNew);
+
+        [<span class="t">OperationContract</span>]
+        <span class="k">string</span> AskLibraryAssistant(<span class="k">string</span> userId, <span class="k">string</span> role, <span class="k">string</span> userMessage, <span class="k">string</span> conversationHistoryJson);
+        <span class="c">// ... עשרות פעולות נוספות ...</span>
+    }
+}</code></pre>
+        </div>
+
+        <p class="subhead">איך לקוח קורא לשרת <span class="muted">בצד הלקוח</span></p>
+        <p>ב‑Visual Studio הוספתי «Service Reference» לכל לקוח. זה יוצר אוטומטית מחלקת <strong>Proxy</strong> בשם <code>Service1Client</code> — אובייקט שנראה בדיוק כמו השירות, אבל מאחורי הקלעים שולח את הקריאה ברשת. כך נראית קריאה אמיתית מ‑WPF:</p>
+        <div class="code-block sm" data-file="WPF · LoginPage.xaml.cs">
+<pre><code><span class="k">var</span> client = <span class="k">new</span> <span class="t">ServiceReference1</span>.<span class="t">Service1Client</span>();
+<span class="k">try</span>
+{
+    <span class="k">var</span> res = client.Login(email, password);   <span class="c">// קריאה לשרת דרך הרשת</span>
+    <span class="k">if</span> (res == <span class="k">null</span> || !res.IsSuccess) { ... }
+    <span class="t">SessionManager</span>.SetAuth(res);              <span class="c">// שומר את פרטי המשתמש</span>
+}
+<span class="k">finally</span> { client.Close(); }                   <span class="c">// תמיד סוגרים את החיבור</span></code></pre>
+        </div>
+
+        <div class="box box-deep">
+          <span class="box-tag">DTO — למה לא שולחים את ה‑Entities עצמם?</span>
+          <p>שאלה שהבוחן עלול לשאול, וחשובה: כשהשרת מחזיר נתונים ללקוח, הוא לא מחזיר את אובייקט ה‑<code>User</code> המלא. הוא מחזיר אובייקט <strong>DTO (Data Transfer Object)</strong> — אובייקט «שטוח» שמכיל בדיוק את מה שהלקוח צריך, ולא יותר.</p>
+          <p class="sub-h">שתי סיבות מרכזיות:</p>
+          <ul class="clean-ul">
+            <li><strong>אבטחה</strong> — אובייקט ה‑<code>User</code> מכיל את <code>PasswordHash</code> (גיבוב הסיסמה). אם הייתי שולח את ה‑User המלא ללקוח, הייתי חושף ללקוח מידע רגיש. ה‑DTO (למשל <code>AuthResultDto</code>) מכיל רק שם, אימייל, תפקידים וכו' — בלי הסיסמה.</li>
+            <li><strong>התאמה לתצוגה</strong> — לפעמים הלקוח צריך נתון מורכב שמגיע מ‑JOIN של כמה טבלאות (למשל «שם הספר + שם המחבר + מספר עותקים זמינים»). אין לזה «טבלה» אחת. ה‑DTO בדיוק בשביל זה — אובייקט מותאם שמרכז את כל מה שצריך לשורה אחת בטבלה במסך.</li>
+          </ul>
+          <p>כל ה‑DTOs וה‑Entities מסומנים ב‑<code>[DataContract]</code> / <code>[DataMember]</code> כדי ש‑WCF יידע לסדרל (Serialize) אותם — כלומר להמיר אותם לפורמט שאפשר לשלוח ברשת ובחזרה.</p>
+        </div>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר</span>
+          <ul class="say-ul">
+            <li>«המערכת בנויה בארכיטקטורת שרת‑לקוח. יש שרת מרכזי אחד שמחזיק את כל הלוגיקה ואת הגישה למסד הנתונים, ושלושה לקוחות — WPF, WEB ו‑Mobile — שמתחברים אליו.»</li>
+            <li>«התקשורת בין הלקוחות לשרת היא דרך WCF. הגדרתי חוזה שירות — ממשק בשם IService1 — שמפרט את כל הפעולות שהשרת מציע, והלקוחות קוראים לפעולות האלה דרך אובייקט Proxy, כאילו היו פונקציות מקומיות.»</li>
+            <li>«בחרתי ב‑basicHttpBinding כי הוא פשוט, יציב, ועובד טוב מול שלושת סוגי הלקוחות.»</li>
+            <li>«חשוב לי שאף לקוח לא נוגע ישירות במסד הנתונים — הכול עובר דרך השרת, שבודק הרשאות בכל קריאה. וכשהשרת מחזיר נתונים, הוא מחזיר DTO — אובייקט מותאם שמכיל רק את מה שהלקוח צריך, בלי לחשוף מידע רגיש כמו גיבוב הסיסמה.»</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ LAYERS ═══════════════ -->
+      <section class="section" id="layers">
+        <div class="section-head">
+          <span class="kicker">יסודות</span>
+          <h2>חמש שכבות השרת <span class="depth depth-deep">להעמקה</span></h2>
+        </div>
+        <p class="section-lead">השרת מחולק לשכבות, כל אחת באחריות אחת ברורה. ההפרדה הזו היא לב התכנון.</p>
+
+        <div class="layer-grid">
+          <div class="layer-card" style="--lc:#2e73ea">
+            <div class="layer-name">Model <span>· LibraryModel</span></div>
+            <p>ה«אבני הבניין»: מחלקות הישויות (<code>Book</code>, <code>User</code>, <code>Loan</code>…), אוספים (<code>BooksList</code>), ה‑DTOs, וה‑enums (Lookups). אין כאן לוגיקה — רק מבני נתונים. כל הלקוחות והשכבות מכירים אותו.</p>
+          </div>
+          <div class="layer-card" style="--lc:#0fb5ab">
+            <div class="layer-name">DAL <span>· LibraryDAL</span></div>
+            <p>שכבת הגישה לנתונים (Data Access Layer). <strong>רק היא נוגעת ב‑SQL ובמסד הנתונים.</strong> מחלקת DB לכל טבלה (<code>BooksDB</code>, <code>UsersDB</code>…) שיורשת מ‑<code>BaseDB</code>.</p>
+          </div>
+          <div class="layer-card" style="--lc:#8c15e9">
+            <div class="layer-name">BL <span>· LibraryBL</span></div>
+            <p>שכבת לוגיקה עסקית (Business Logic) — מחלקות עזר בלבד, בלי גישה ל‑DB: אבטחה (<code>PasswordHasher</code>, <code>AuthGuard</code>) ועוזר ה‑AI (<code>AiContextBuilder</code>, <code>AiChatHelper</code>).</p>
+          </div>
+          <div class="layer-card" style="--lc:#e0833a">
+            <div class="layer-name">Service <span>· WCF</span></div>
+            <p><code>IService1</code> / <code>Service1</code>. שכבת פנייה דקה: בודקת הרשאות, קוראת לעזרי BL (כמו hash), ומפנה ל‑DAL. זו ה«דלת» היחידה של הלקוחות.</p>
+          </div>
+          <div class="layer-card full" style="--lc:#172d67">
+            <div class="layer-name">Host <span>· WpfHost</span></div>
+            <p>חלון WPF קטן שמרים את השירות בפועל (<code>ServiceHost</code>), מציג שעון‑עבודה (uptime), ומריץ טיימר רקע שעתי שמנקה הזמנות שפג תוקפן. זה התהליך שצריך לרוץ כדי שהשרת יהיה «חי».</p>
+          </div>
+        </div>
+
+        <div class="box box-deep">
+          <span class="box-tag">כיוון התלות בין השכבות — נקודה חשובה</span>
+          <p>סדר התלות הוא: <strong>Service → BL → DAL → Model</strong>. שים לב לדבר עדין וחשוב: <strong>ה‑DAL לא מכיר את ה‑BL.</strong> התלות היא רק בכיוון אחד.</p>
+          <p>למה זה משנה? קח למשל את ההתחברות: בדיקת הסיסמה (PBKDF2) חיה ב‑BL, אבל ה‑DAL הוא שצריך למשוך את המשתמש מה‑DB ולהשוות. כדי לא לשבור את כיוון התלות, ה‑Service «מזריק» ל‑DAL את פונקציית הבדיקה כ‑<strong>delegate</strong> (<code>Func&lt;string,string,bool&gt;</code>). כך ה‑DAL מריץ את הבדיקה <em>בלי</em> להכיר את המחלקה <code>PasswordHasher</code>. (ההסבר המלא ב‑<a href="#wf-login">Workflow ההתחברות</a>.)</p>
+        </div>
+
+        <p class="subhead">תבנית Template Method <span class="muted">· הלב של BaseDB</span> <span class="depth depth-some">בינוני</span></p>
+        <div class="box box-know">
+          <span class="box-tag">מה צריך לדעת</span>
+          <p><strong>Template Method</strong> היא תבנית עיצוב (Design Pattern). הרעיון: מחלקת בסיס מגדירה את <strong>השלד הקבוע של אלגוריתם</strong> במקום אחד, ומשאירה «חורים» (מתודות אבסטרקטיות) שכל מחלקה יורשת ממלאת לפי הצורך.</p>
+          <p>אצלי, <code>BaseDB</code> מגדיר את שלד פעולת ה‑<code>Select</code> פעם אחת: לפתוח חיבור, להריץ את השאילתה, לעבור על השורות, ולסגור הכול (כולל טיפול בשגיאות). מה שמשתנה בין טבלה לטבלה — <em>איזה</em> אובייקט ליצור ו<em>איך</em> למלא אותו משורת התוצאה — מוגדר בשתי מתודות אבסטרקטיות: <code>NewEntity()</code> ו‑<code>CreateModel()</code>. כל מחלקת DB (כמו <code>BooksDB</code>) רק ממלאת אותן.</p>
+          <p class="sub-h">הרווח:</p>
+          <ul class="clean-ul tight">
+            <li>כל הקוד החוזר (פתיחה/סגירה של חיבור, try/catch/finally) כתוב <strong>פעם אחת</strong>.</li>
+            <li>אם אני רוצה לשנות איך מטפלים בשגיאות — אני משנה במקום אחד והכול מתעדכן.</li>
+            <li>מחלקת DB חדשה דורשת מינימום קוד — רק את החלקים הייחודיים לה.</li>
+          </ul>
+        </div>
+
+        <div class="code-block" data-file="LibraryDAL / Base / BaseDB.cs">
+<pre><code><span class="c">// השלד הקבוע — נכתב פעם אחת ב-BaseDB</span>
+<span class="k">protected</span> <span class="t">List</span>&lt;<span class="t">BaseEntity</span>&gt; Select()
+{
+    <span class="t">List</span>&lt;<span class="t">BaseEntity</span>&gt; list = <span class="k">new</span> <span class="t">List</span>&lt;<span class="t">BaseEntity</span>&gt;();
+    <span class="k">try</span>
+    {
+        command.Connection = connection;
+        connection.Open();
+        reader = command.ExecuteReader();
+        <span class="k">while</span> (reader.Read())
+        {
+            <span class="t">BaseEntity</span> entity = NewEntity();      <span class="c">// ← ה"חור": כל DAL ממלא</span>
+            list.Add(CreateModel(entity));         <span class="c">// ← ה"חור": כל DAL ממלא</span>
+        }
+    }
+    <span class="k">catch</span> (<span class="t">Exception</span> e) { ... }
+    <span class="k">finally</span>
+    {
+        <span class="k">if</span> (reader != <span class="k">null</span>) reader.Close();
+        <span class="k">if</span> (connection.State == <span class="t">ConnectionState</span>.Open) connection.Close();
+    }
+    <span class="k">return</span> list;
+}
+
+<span class="c">// ה"חורים" — מתודות אבסטרקטיות שכל מחלקת DAL חייבת לממש</span>
+<span class="k">protected</span> <span class="k">abstract</span> <span class="t">BaseEntity</span> NewEntity();
+<span class="k">protected</span> <span class="k">abstract</span> <span class="t">BaseEntity</span> CreateModel(<span class="t">BaseEntity</span> entity);</code></pre>
+        </div>
+
+        <p>וכך <code>BooksDB</code> ממלא את החורים:</p>
+        <div class="code-block sm" data-file="LibraryDAL / DbEntities / BooksDB.cs">
+<pre><code><span class="k">protected</span> <span class="k">override</span> <span class="t">BaseEntity</span> NewEntity() => <span class="k">new</span> <span class="t">Book</span>();
+
+<span class="k">protected</span> <span class="k">override</span> <span class="t">BaseEntity</span> CreateModel(<span class="t">BaseEntity</span> entity)
+{
+    <span class="t">Book</span> b = (<span class="t">Book</span>)entity;
+    b.Id    = reader[<span class="s">"book_id"</span>].ToString();
+    b.Title = reader[<span class="s">"title"</span>] == <span class="t">DBNull</span>.Value ? <span class="k">null</span> : reader[<span class="s">"title"</span>].ToString();
+    <span class="c">// ... שאר השדות ...</span>
+    <span class="k">return</span> b;
+}</code></pre>
+        </div>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר</span>
+          <ul class="say-ul">
+            <li>«השרת מחולק לחמש שכבות: Model — מבני הנתונים; DAL — שכבת הגישה לנתונים, היחידה שנוגעת ב‑SQL; BL — לוגיקה עסקית כמו אבטחה ו‑AI; Service — שכבת ה‑WCF שבודקת הרשאות ומפנה; ו‑Host שמרים את השירות.»</li>
+            <li>«ההפרדה הזו נותנת לי שינוי ממוקד: אם אני רוצה לשנות שאילתה, אני נוגע רק ב‑DAL; שום שכבה אחרת לא מכירה את שמות הטבלאות.»</li>
+            <li>«ב‑BaseDB השתמשתי בתבנית Template Method: שלד פעולת ה‑Select כתוב פעם אחת במחלקת הבסיס, וכל מחלקת DAL רק ממלאת שתי מתודות — איזה אובייקט ליצור ואיך למלא אותו מהשורה. כך כל קוד פתיחת/סגירת החיבור והטיפול בשגיאות לא משוכפל.»</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ DATABASE ═══════════════ -->
+      <section class="section" id="database">
+        <div class="section-head">
+          <span class="kicker">יסודות</span>
+          <h2>מסד הנתונים <span class="depth depth-some">בינוני</span></h2>
+        </div>
+        <p class="section-lead">מסד נתונים <strong>Microsoft Access (‎.accdb‎)</strong>, שאליו ניגשים בעזרת <strong>ADO.NET</strong> דרך ספק <strong>OleDb</strong>. המסד <strong>מנורמל</strong> ומכיל 17 טבלאות.</p>
+
+        <div class="box box-know">
+          <span class="box-tag">מה צריך לדעת — מבנה ב‑4 קבוצות</span>
+          <div class="table-wrap">
+            <table class="timeline-table">
+              <thead><tr><th>קבוצה</th><th>טבלאות</th></tr></thead>
+              <tbody>
+                <tr><td><strong>הגדרות</strong></td><td class="t-mono">library_settings</td></tr>
+                <tr><td><strong>משתמשים והרשאות</strong></td><td class="t-mono">users, members, librarians, user_roles, roles, account_statuses</td></tr>
+                <tr><td><strong>קטלוג</strong></td><td class="t-mono">books, book_authors, authors, publishers, categories</td></tr>
+                <tr><td><strong>מלאי ופעולות</strong></td><td class="t-mono">book_copies, loans, reservations, copy_statuses, copy_conditions</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="sub-h">קשרים מרכזיים שחשוב להכיר:</p>
+          <ul class="clean-ul">
+            <li><strong>‎users‎ ← ‎members‎ / ‎librarians‎</strong> — לכל משתמש שורה ב‑<code>users</code> (פרטים משותפים: אימייל, סיסמה, שם), ואז שורה נוספת ב‑<code>members</code> או ב‑<code>librarians</code> לפי הסוג.</li>
+            <li><strong>‎user_roles‎ — טבלה מקשרת (יחס רבים‑לרבים)</strong> בין <code>users</code> ל‑<code>roles</code>. כך משתמש יכול להיות גם LIBRARIAN וגם ADMIN בו זמנית.</li>
+            <li><strong>‎book_authors‎ — טבלה מקשרת (רבים‑לרבים)</strong> בין <code>books</code> ל‑<code>authors</code>: לספר יכולים להיות כמה מחברים, ולמחבר כמה ספרים.</li>
+            <li><strong>‎book_copies‎</strong> — לכל ספר (כותר) יש כמה עותקים פיזיים. ההשאלה היא תמיד של <em>עותק</em>, לא של «ספר».</li>
+            <li><strong>‎loans‎</strong> — השאלות. <span class="hl">הקנסות נשמרים בתוך טבלת ה‑loans</span> (בשדות <code>fine_amount</code> ו‑<code>fine_payment_date</code>) — אין טבלת fines נפרדת.</li>
+            <li><strong>‎reservations‎</strong> — הזמנות, עם סטטוסים (ממתינה, מאושרת, בוטלה, פגה).</li>
+          </ul>
+        </div>
+
+        <div class="box box-deep">
+          <span class="box-tag">מושגים שכדאי להיות מוכן אליהם</span>
+          <p class="sub-h">נרמול (Normalization)</p>
+          <p>נרמול הוא ארגון הנתונים כך שלא יהיה כפל מיותר. למשל, במקום לכתוב את שם המו«ל בכל שורת ספר, יש טבלת <code>publishers</code> נפרדת, ובטבלת <code>books</code> רק מצביע (<code>publisher_id</code>) אליה. כך שינוי שם המו«ל נעשה במקום אחד, ואין סתירות בנתונים.</p>
+          <p class="sub-h">מפתח זר (Foreign Key)</p>
+          <p>שדה בטבלה אחת שמצביע על המפתח הראשי של טבלה אחרת — כך נוצרים הקשרים. למשל <code>book_copies.book_id</code> מצביע על <code>books.book_id</code>.</p>
+          <p class="sub-h">טבלה מקשרת (Junction / Linking Table)</p>
+          <p>הדרך לממש יחס רבים‑לרבים. <code>book_authors</code> מכילה רק זוגות <code>(book_id, author_id)</code>. כל שורה = קישור אחד בין ספר למחבר.</p>
+          <p class="sub-h">טבלאות Lookup מול enums</p>
+          <p>יש לי טבלאות «מילון» כמו <code>roles</code>, <code>copy_statuses</code> שמכילות קודים מספריים ומשמעותם. בקוד, הקודים האלה מיוצגים כ‑<strong>enum</strong> (למשל <code>RoleCodes.MEMBER = 0</code>) — כך הקוד קריא («ADMIN») במקום מספרים קסומים, והערכים תואמים בדיוק למה ששמור ב‑DB.</p>
+        </div>
+
+        <div class="callout callout-warn">
+          <div class="callout-title">היו מוכנים: «מחיקת» ספר</div>
+          <p>אין מחיקה פיזית של ספר מהטבלה. «מחיקה» ממומשת כ‑<strong>Retire</strong> — סימון כל העותקים של הספר כ‑RETIRED. זה נקרא <em>Soft Delete</em>: הנתונים נשמרים (חשוב להיסטוריית השאלות), אבל הספר נעלם מהקטלוג הפעיל. (ראו את <code>RetireBook</code> ב‑<a href="#wf-addbook">workflow הספרים</a>.)</p>
+        </div>
+
+        <div class="callout callout-key">
+          <div class="callout-title">הנקודה של 15 מול 17 טבלאות</div>
+          <p>בספר, בדרישות המחוון רשמתי «15 טבלאות + 2 מקשרות», ובפרק המסד «17 טבלאות». זו אותה ספירה: 15 + 2 = 17. אם נשאל, פשוט תסביר ש‑17 כולל את שתי הטבלאות המקשרות (<code>book_authors</code>, <code>user_roles</code>).</p>
+        </div>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר</span>
+          <ul class="say-ul">
+            <li>«המסד הוא Access, וניגשים אליו עם ADO.NET דרך OleDb. הוא מנורמל ומכיל 17 טבלאות, כולל שתי טבלאות מקשרות ליחסי רבים‑לרבים: book_authors בין ספרים למחברים, ו‑user_roles בין משתמשים לתפקידים.»</li>
+            <li>«ההשאלה היא תמיד של עותק פיזי — לכל כותר יש טבלת book_copies עם העותקים שלו. את הקנסות בחרתי לשמור בתוך טבלת ההשאלות עצמה, בשדה fine_amount, ולא בטבלה נפרדת — כי קנס תמיד שייך להשאלה ספציפית.»</li>
+            <li>«מחיקת ספר היא soft delete — אני לא מוחק פיזית אלא מסמן את העותקים כ‑RETIRED, כדי לשמר את היסטוריית ההשאלות.»</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ DEMO ═══════════════ -->
+      <section class="section" id="demo">
+        <div class="section-head">
+          <span class="kicker">הדגמה ו‑UI</span>
+          <h2>ההדגמה החיה — WPF · WEB · MAUI <span class="depth depth-some">בינוני</span></h2>
+        </div>
+        <p class="section-lead">החלק שבו הבוחן רואה שהמערכת באמת עובדת. סדר ההפעלה והתסריט.</p>
+
+        <div class="box box-know">
+          <span class="box-tag">סדר ההפעלה — קריטי</span>
+          <ol class="clean-ol">
+            <li><strong>קודם השרת (Host)</strong> — מפעיל את הפרויקט <code>LibraryManagementSystemHost</code> (WpfHost). נפתח חלון שמראה שהשרת חי (שעת התחלה + uptime). בלי זה — אף לקוח לא יעבוד.</li>
+            <li><strong>אחר כך הלקוח WPF</strong> — מפעיל את <code>LibraryManagementSystemClientWpf</code>, ומתחבר.</li>
+            <li>בהמשך אפשר להראות בקצרה את <strong>WEB</strong> (Blazor) ואת <strong>MAUI</strong> (אנדרואיד) מחוברים לאותו שרת.</li>
+          </ol>
+          <p class="sub-h">חשבונות בדיקה (סיסמה לכולם: <code>password123</code>):</p>
+          <ul class="clean-ul tight">
+            <li>מנהל: <span class="t-mono">admin@library.com</span></li>
+            <li>ספרן: <span class="t-mono">librarian2@library.com</span></li>
+            <li>חבר: <span class="t-mono">bob.wilson@email.com</span></li>
+          </ul>
+        </div>
+
+        <div class="box box-know">
+          <span class="box-tag">מה כדאי להראות (תסריט מומלץ)</span>
+          <ul class="clean-ul">
+            <li><strong>התחברות</strong> כספרן/מנהל → הדשבורד נטען עם סטטיסטיקות (השאלות פעילות, באיחור, הזמנות, קנסות).</li>
+            <li><strong>חיפוש ספרים</strong> וצפייה בפרטי ספר (כולל עותקים זמינים).</li>
+            <li><strong>פעולה מנהלית</strong> — הוספת ספר חדש (זה גם ה‑workflow שתפרק בהמשך), או השאלה/החזרה.</li>
+            <li><strong>העוזר החכם (AI)</strong> — לשאול שאלה ולקבל תשובה מבוססת על נתוני הספרייה.</li>
+            <li><strong>הבדל הרשאות</strong> — להתנתק ולהתחבר כחבר, ולהראות שהתפריט שונה לגמרי (חבר לא רואה ניהול).</li>
+          </ul>
+        </div>
+
+        <div class="box box-deep">
+          <span class="box-tag">למה שלושה לקוחות — ומה ההבדל ביניהם</span>
+          <p>זו הזדמנות להראות את עוצמת הארכיטקטורה: <strong>אותו שרת, שלושה ממשקים.</strong></p>
+          <div class="table-wrap">
+            <table class="timeline-table">
+              <thead><tr><th>לקוח</th><th>טכנולוגיה</th><th>למי</th><th>היקף</th></tr></thead>
+              <tbody>
+                <tr><td><strong>WPF</strong></td><td>Desktop, XAML</td><td>חבר + ספרן + מנהל</td><td>מלא — קטלוג, ניהול, השאלות, AI, דוחות</td></tr>
+                <tr><td><strong>WEB</strong></td><td>Blazor Server, Razor</td><td>חברים בלבד</td><td>התחברות + דשבורד מידע</td></tr>
+                <tr><td><strong>MAUI</strong></td><td>‎.NET MAUI‎ (אנדרואיד), XAML</td><td>חברים בלבד</td><td>התחברות + דשבורד מידע</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>WEB ו‑MAUI הם «צרכני מידע» — הם מציגים לחבר את ההשאלות, ההזמנות והקנסות שלו, אבל לא נועדו לפעולות ניהול. הם מוכיחים שהשרת באמת אגנוסטי ללקוח.</p>
+        </div>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר (על WEB ו‑MAUI)</span>
+          <ul class="say-ul">
+            <li>«חוץ מלקוח ה‑WPF המלא, בניתי גם לקוח Web ב‑Blazor ולקוח מובייל ב‑.NET MAUI לאנדרואיד. שניהם פונים לאותו שרת WCF בדיוק.»</li>
+            <li>«הם פורטלים לחברים — התחברות ודשבורד שמראה לחבר את ההשאלות, ההזמנות והקנסות שלו. הם ממחישים יפה שהארכיטקטורה לא קשורה לסוג הלקוח — השרת אחד, והתצוגה משתנה.»</li>
+            <li>«במובייל הקריאות לשרת הן אסינכרוניות עם async/await, כדי שהמסך לא ייתקע בזמן ההמתנה לרשת.» (פירוט ב‑<a href="#async">קוד אסינכרוני</a>)</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ UI CONCEPTS ═══════════════ -->
+      <section class="section" id="ui-concepts">
+        <div class="section-head">
+          <span class="kicker">הדגמה ו‑UI</span>
+          <h2>מושגי UI מרכזיים <span class="depth depth-some">בינוני</span></h2>
+        </div>
+        <p class="section-lead">דברים שהבוחן עלול לשאול עליהם כשאתה מסתובב בממשק ה‑WPF.</p>
+
+        <p class="subhead">Data Binding (קישור נתונים)</p>
+        <div class="box box-know">
+          <span class="box-tag">מה צריך לדעת</span>
+          <p><strong>Data Binding</strong> הוא מנגנון מרכזי ב‑WPF: במקום למלא ידנית כל תיבת טקסט בקוד, אני «מקשר» פקד ב‑XAML לשדה באובייקט נתונים. כשהאובייקט משתנה — הפקד מתעדכן, ולהיפך.</p>
+          <p>למשל, בחלון עריכת ספר, תיבות הטקסט קשורות לשדות של אובייקט <code>Book</code> (<code>_model</code>). כשהמשתמש מקליד כותרת, הערך עובר אוטומטית ל‑<code>_model.Title</code>. ב‑DataGrid של רשימת ספרים, כל עמודה קשורה לשדה ב‑DTO, וה‑Grid מתמלא לבד מרשימת האובייקטים.</p>
+          <p><strong>למה זה טוב:</strong> פחות קוד «דבק», והפרדה נקייה בין התצוגה (XAML) לנתונים.</p>
+        </div>
+
+        <p class="subhead">ניווט מבוסס‑תפקיד (Role‑Based Menu) <span class="depth depth-some">בינוני</span></p>
+        <div class="box box-know">
+          <span class="box-tag">מה צריך לדעת</span>
+          <p>אחרי התחברות, פרטי המשתמש (כולל מערך התפקידים <code>Roles</code>) נשמרים ב‑<code>SessionManager</code> — מחלקה סטטית שזמינה מכל מקום בלקוח. דף ה«מעטפת» הראשי, <code>HomeShellPage</code>, קורא את התפקידים ומחליט <strong>אילו תפריטים להציג ולאן לנווט</strong>.</p>
+          <p>הניווט עצמו נעשה דרך <strong>Frame</strong> — אזור בחלון הראשי שלתוכו נטענים דפים שונים לפי הבחירה בתפריט, בלי לפתוח חלונות חדשים.</p>
+        </div>
+        <div class="code-block" data-file="WPF · Views/Shared/HomeShellPage.xaml.cs">
+<pre><code><span class="k">bool</span> isStaff = <span class="t">SessionManager</span>.HasRole(<span class="t">RoleCodes</span>.LIBRARIAN) || <span class="t">SessionManager</span>.HasRole(<span class="t">RoleCodes</span>.ADMIN);
+<span class="k">bool</span> isAdmin = <span class="t">SessionManager</span>.HasRole(<span class="t">RoleCodes</span>.ADMIN);
+
+<span class="c">// מציג את תפריט הצוות רק לספרן/מנהל; אחרת — תפריט החבר</span>
+StaffMenu.Visibility  = isStaff ? <span class="t">Visibility</span>.Visible   : <span class="t">Visibility</span>.Collapsed;
+MemberMenu.Visibility = isStaff ? <span class="t">Visibility</span>.Collapsed : <span class="t">Visibility</span>.Visible;
+
+<span class="c">// כפתור ההגדרות — רק למנהל</span>
+<span class="k">if</span> (isStaff) BtnSettings.Visibility = isAdmin ? <span class="t">Visibility</span>.Visible : <span class="t">Visibility</span>.Collapsed;
+
+<span class="c">// נווט לדף הבית המתאים לתפקיד</span>
+<span class="k">if</span> (isStaff) ContentFrame.Navigate(<span class="k">new</span> <span class="t">LibrarianSystem</span>.<span class="t">DashboardPage</span>());
+<span class="k">else</span>        ContentFrame.Navigate(<span class="k">new</span> <span class="t">MemberSystem</span>.<span class="t">DashboardPage</span>());</code></pre>
+        </div>
+        <div class="callout callout-warn">
+          <div class="callout-title">חשוב — ההסתרה ב‑UI אינה האבטחה</div>
+          <p>הסתרת כפתורים מחבר היא נוחות בלבד. <strong>האבטחה האמיתית בשרת</strong>: כל פעולה רגישה בשרת מתחילה בבדיקת <code>RequireStaff</code> / <code>RequireAdmin</code>. גם אם מישהו יעקוף את ה‑UI ויקרא ישירות לשרת — השרת ידחה אותו. (ראו <a href="#wf-addbook">workflow הוספת ספר</a>.)</p>
+        </div>
+
+        <p class="subhead">פקדים מותאמים ו‑Converters <span class="depth depth-mention">אזכור</span></p>
+        <div class="box box-minor">
+          <p>בניתי גם <strong>UserControls</strong> (פקדים מורכבים לשימוש חוזר, כמו חלונית בחירת חבר) ו‑<strong>Value Converter</strong> (שממיר קוד פנימי כמו <code>IN_REPAIR</code> לטקסט תצוגה נאה «In Repair»). שניהם הרחבות — ההסבר המלא עליהם נמצא ב‑<a href="#other-ext">חלק ההרחבות</a>.</p>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ CHANGES / SAVECHANGES ═══════════════ -->
+      <section class="section" id="changes">
+        <div class="section-head">
+          <span class="kicker">ליבה טכנית</span>
+          <h2><span class="star">⭐</span> מנגנון ה‑changes ו‑SaveChanges <span class="depth depth-deep">להעמקה</span></h2>
+        </div>
+        <p class="section-lead">זו ההרחבה המתוחכמת ביותר בפרויקט, והנושא שהבוחן הכי סביר לחקור בו לעומק. קרא את זה עד שתוכל להסביר אותו בשינה.</p>
+
+        <div class="box box-know">
+          <span class="box-tag">הבעיה שזה פותר</span>
+          <p>פעולה אחת של המשתמש דורשת לפעמים <strong>כמה כתיבות לטבלאות שונות, שחייבות לקרות יחד</strong>. הדוגמה הקלאסית — הוספת ספר:</p>
+          <ul class="clean-ul tight">
+            <li>INSERT לטבלת <code>books</code> (הכותר עצמו)</li>
+            <li>INSERT לטבלת <code>book_authors</code> — שורה לכל מחבר</li>
+            <li>INSERT לטבלת <code>book_copies</code> — שורה לכל עותק</li>
+          </ul>
+          <p>אני רוצה שכל הכתיבות האלה ירוצו <strong>יחד, על אותו חיבור למסד, בבת אחת</strong> — ולא כל אחת בנפרד עם פתיחה וסגירה של חיבור. בשביל זה בניתי את מנגנון ה‑<code>changes</code>.</p>
+        </div>
+
+        <div class="box box-deep">
+          <span class="box-tag">הרעיון — תור של «שינויים דחויים»</span>
+          <p>לכל אובייקט DAL (שיורש מ‑<code>BaseDB</code>) יש רשימה בשם <code>changes</code> מסוג <code>List&lt;ChangeEntity&gt;</code>. הרעיון:</p>
+          <ol class="clean-ol">
+            <li>קוראים ל‑<code>Insert</code> / <code>Update</code> / <code>Delete</code> — אבל הם <strong>לא רצים על המסד מיד</strong>. הם רק <strong>מוסיפים פריט לרשימה</strong> (שמים אותו בתור).</li>
+            <li>בסוף, קוראים פעם אחת ל‑<code>SaveChanges()</code> — והוא פותח חיבור אחד, ומריץ את כל הפריטים בתור בזה אחר זה.</li>
+          </ol>
+          <p class="sub-h hl">הנקודה הכי חשובה: מה בדיוק נשמר ברשימה?</p>
+          <p>ברשימה לא נשמרת מחרוזת SQL מוכנה. נשמר אובייקט <code>ChangeEntity</code> שמכיל <strong>שני דברים</strong>:</p>
+          <ul class="clean-ul">
+            <li><strong>הישות (Entity)</strong> — האובייקט עצמו (למשל ה‑<code>Book</code> שצריך להישמר).</li>
+            <li><strong>delegate</strong> מסוג <code>CreateSql</code> — <em>הפניה לפונקציה</em> שיודעת לבנות את ה‑SQL לישות הזו, <strong>כשיגיע הזמן</strong>. ה‑SQL נבנה רק בתוך <code>SaveChanges</code>, לא בזמן ההוספה לתור.</li>
+          </ul>
+          <p>כלומר כל פריט בתור הוא «זוג»: «הנה אובייקט, והנה הפונקציה שתדע איך להפוך אותו ל‑SQL מאוחר יותר».</p>
+        </div>
+
+        <p class="subhead">הקוד — שלב אחרי שלב</p>
+        <p>1️⃣ <strong>ChangeEntity</strong> — האובייקט שמחזיק ישות + delegate:</p>
+        <div class="code-block" data-file="LibraryDAL / Base / ChangeEntity.cs">
+<pre><code><span class="c">// ה-delegate: "חתימה" של פונקציה שבונה SQL לישות אחת</span>
+<span class="k">public</span> <span class="k">delegate</span> <span class="k">void</span> <span class="t">CreateSql</span>(<span class="t">BaseEntity</span> entity, <span class="t">OleDbCommand</span> cmd);
+
+<span class="k">public</span> <span class="k">class</span> <span class="t">ChangeEntity</span>
+{
+    <span class="k">private</span> <span class="t">BaseEntity</span> entity;
+    <span class="k">private</span> <span class="t">CreateSql</span> createSql;      <span class="c">// הפניה לפונקציה — לא ה-SQL עצמו</span>
+
+    <span class="k">public</span> <span class="t">BaseEntity</span> Entity    { <span class="k">get</span> { <span class="k">return</span> entity; } }
+    <span class="k">public</span> <span class="t">CreateSql</span> CreateSql  { <span class="k">get</span> { <span class="k">return</span> createSql; } }
+
+    <span class="k">public</span> ChangeEntity(<span class="t">CreateSql</span> createSql, <span class="t">BaseEntity</span> entity)
+    {
+        <span class="k">this</span>.createSql = createSql;   <span class="c">// שומר את הפונקציה</span>
+        <span class="k">this</span>.entity = entity;         <span class="c">// שומר את האובייקט</span>
+    }
+}</code></pre>
+        </div>
+
+        <p>2️⃣ <strong>Insert/Update/Delete</strong> ב‑BaseDB — רק מוסיפים לתור (לא רצים):</p>
+        <div class="code-block sm" data-file="LibraryDAL / Base / BaseDB.cs">
+<pre><code><span class="k">public</span> <span class="k">virtual</span> <span class="k">void</span> Insert(<span class="t">BaseEntity</span> entity)
+{
+    <span class="t">BaseEntity</span> reqEntity = <span class="k">this</span>.NewEntity();
+    <span class="k">if</span> (entity != <span class="k">null</span> &amp;&amp; entity.GetType() == reqEntity.GetType())
+        changes.Add(<span class="k">new</span> <span class="t">ChangeEntity</span>(<span class="k">this</span>.CreateInsertSQL, entity)); <span class="c">// תור — לא ריצה</span>
+}</code></pre>
+        </div>
+        <p>שים לב ש‑<code>this.CreateInsertSQL</code> מועבר <strong>בלי סוגריים</strong> — לא קוראים לפונקציה, אלא מעבירים <em>הפניה</em> אליה. זה ה‑delegate.</p>
+
+        <p>3️⃣ <strong>SaveChanges</strong> — מריץ את כל התור על חיבור אחד:</p>
+        <div class="code-block" data-file="LibraryDAL / Base / BaseDB.cs">
+<pre><code><span class="k">public</span> <span class="k">int</span> SaveChanges()
+{
+    <span class="k">int</span> recordsAffected = <span class="n">0</span>;
+    <span class="t">OleDbCommand</span> cmd = <span class="k">new</span> <span class="t">OleDbCommand</span>();
+    LastError = <span class="k">null</span>;
+    <span class="k">try</span>
+    {
+        cmd.Connection = <span class="k">this</span>.connection;
+        <span class="k">this</span>.connection.Open();              <span class="c">// חיבור אחד לכל התור</span>
+
+        <span class="k">foreach</span> (<span class="k">var</span> item <span class="k">in</span> changes)
+        {
+            cmd.Parameters.Clear();
+            item.CreateSql(item.Entity, cmd);  <span class="c">// כאן ה-SQL נבנה — מפעילים את ה-delegate</span>
+
+            <span class="k">if</span> (!<span class="t">string</span>.IsNullOrWhiteSpace(cmd.CommandText))
+                recordsAffected += cmd.ExecuteNonQuery(); <span class="c">// מריצים</span>
+        }
+    }
+    <span class="k">catch</span> (<span class="t">Exception</span> e) { LastError = e.Message; }
+    <span class="k">finally</span>
+    {
+        changes.Clear();                       <span class="c">// מרוקנים את התור</span>
+        <span class="k">if</span> (connection.State == <span class="t">ConnectionState</span>.Open) connection.Close();
+    }
+    <span class="k">return</span> recordsAffected;
+}</code></pre>
+        </div>
+        <p>השורה <code>item.CreateSql(item.Entity, cmd)</code> היא הקסם: עכשיו, בזמן השמירה, מפעילים את ה‑delegate שנשמר, והוא בונה את ה‑SQL הנכון (INSERT/UPDATE/DELETE) עבור הישות שלו, על אותו <code>cmd</code> ואותו חיבור. אם delegate משאיר את ה‑<code>CommandText</code> ריק — מדלגים (זה משמש למשל לספרים, שאין להם DELETE ישיר).</p>
+
+        <p class="subhead">איך פעולה רב‑טבלאית אוספת הכול לתור אחד</p>
+        <p>זו הנקודה היפה. ב‑<code>BooksDB.AddBook</code>, אני אוסף לתוך <strong>אותה רשימת changes</strong> גם את ה‑INSERT של הספר, וגם את ה‑INSERTים של המחברים והעותקים — שמגיעים ממחלקות DAL <em>אחרות</em>:</p>
+        <div class="code-block" data-file="LibraryDAL / DbEntities / BooksDB.cs · AddBook">
+<pre><code><span class="c">// 1) שורת הספר — נכנס לרשימת changes של BooksDB</span>
+changes.Add(<span class="k">new</span> <span class="t">ChangeEntity</span>(<span class="k">this</span>.CreateInsertSQL, book));
+
+<span class="c">// 2) שורות המחברים — BookAuthorsDB מוסיף לאותה רשימה (queue)</span>
+<span class="k">var</span> bookAuthorsDb = <span class="k">new</span> <span class="t">BookAuthorsDB</span>();
+<span class="k">foreach</span> (... author ...)
+    bookAuthorsDb.EnqueueInsert(<span class="k">new</span> <span class="t">BookAuthor</span> { BookId = book.Id, AuthorId = aid }, changes);
+
+<span class="c">// 3) שורות העותקים — BookCopiesDB מוסיף לאותה רשימה</span>
+<span class="k">var</span> copiesDb = <span class="k">new</span> <span class="t">BookCopiesDB</span>();
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">1</span>; i &lt;= numberOfCopies; i++)
+    copiesDb.EnqueueInsert(<span class="k">new</span> <span class="t">BookCopy</span> { BookId = book.Id, CopyNumber = i, ... }, changes);
+
+SaveChanges(); <span class="c">// הכול רץ יחד, על חיבור אחד</span></code></pre>
+        </div>
+        <p>ה‑<code>EnqueueInsert</code> במחלקות האחרות מקבל את הרשימה כפרמטר ומוסיף אליה את ה‑ChangeEntity שלו:</p>
+        <div class="code-block sm" data-file="LibraryDAL / DbEntities / BookAuthorsDB.cs">
+<pre><code><span class="k">public</span> <span class="k">void</span> EnqueueInsert(<span class="t">BookAuthor</span> ba, <span class="t">List</span>&lt;<span class="t">ChangeEntity</span>&gt; queue)
+{
+    <span class="k">if</span> (ba == <span class="k">null</span> || queue == <span class="k">null</span>) <span class="k">return</span>;
+    queue.Add(<span class="k">new</span> <span class="t">ChangeEntity</span>(<span class="k">this</span>.CreateInsertSQL, ba)); <span class="c">// ה-delegate הוא של BookAuthorsDB</span>
+}</code></pre>
+        </div>
+        <p>שים לב לעדינות: ה‑delegate שנשמר הוא <code>CreateInsertSQL</code> של <code>BookAuthorsDB</code> — כלומר <strong>הפונקציה הנכונה שיודעת לבנות SQL לטבלת book_authors</strong> — אבל הפריט יושב ברשימה של <code>BooksDB</code>. כך, כש‑<code>SaveChanges</code> ירוץ, כל פריט «יודע» בעצמו איך לבנות את ה‑SQL שלו, גם אם הוא מטבלה אחרת. זה בדיוק כוחו של ה‑delegate.</p>
+
+        <p class="subhead hl">למה הרשימה changes היא instance ולא static? <span class="depth depth-deep">להעמקה</span></p>
+        <div class="box box-know">
+          <span class="box-tag">מה צריך לדעת — רקע</span>
+          <p>שדה <strong>instance</strong> = לכל אובייקט יש עותק משלו. שדה <strong>static</strong> = עותק <em>יחיד אחד</em> משותף לכל האובייקטים מאותה מחלקה.</p>
+          <p>אצלי <code>public List&lt;ChangeEntity&gt; changes = new List&lt;ChangeEntity&gt;();</code> הוא <strong>instance</strong> — לכל <code>new BooksDB()</code> נוצרת רשימה <em>נקייה ונפרדת</em> משלו. זו בחירה מכוונת, והנה למה היא קריטית:</p>
+        </div>
+        <div class="box box-deep">
+          <span class="box-tag">הסיבה — השרת מטפל בכמה לקוחות במקביל</span>
+          <p>השרת הוא <strong>רב‑משתמשים</strong>. WCF יכול לטפל בכמה בקשות של לקוחות שונים <strong>בו‑זמנית, על Threads (חוטים) שונים</strong>. נניח ששני ספרנים מוסיפים ספר באותו רגע.</p>
+        </div>
+        <div class="cmp-grid">
+          <div class="cmp-card cmp-bad">
+            <div class="cmp-title">✗ אילו changes היה static</div>
+            <p>הייתה רשימה <strong>אחת משותפת</strong> לכל אובייקטי ה‑DAL בשרת. שני הספרנים היו דוחפים את השינויים שלהם לאותה רשימה — והם היו <strong>מתערבבים</strong>. גרוע מכך: כש‑<code>SaveChanges</code> של האחד מסיים ומבצע <code>changes.Clear()</code>, הוא היה <strong>מוחק את השינויים של השני</strong> באמצע. זה נקרא <strong>Race Condition</strong> — מצב מירוץ, באג שתלוי בתזמון ולכן קשה מאוד לאתר.</p>
+          </div>
+          <div class="cmp-card cmp-good">
+            <div class="cmp-title">✓ instance (מה שעשיתי)</div>
+            <p>כל בקשה יוצרת אובייקט DAL חדש (למשל <code>new BooksDB()</code>), ולכל אחד <strong>רשימת changes נקייה ונפרדת</strong>. השינויים של ספרן א' לעולם לא נוגעים בשל ספרן ב'. אין משאב משותף → אין מירוץ → אין באג. כל בקשה מבודדת לחלוטין.</p>
+          </div>
+        </div>
+        <div class="callout callout-key">
+          <div class="callout-title">המשפט שמסכם הכול</div>
+          <p>«בחרתי ב‑instance ולא static בכוונה, כי השרת מטפל בכמה לקוחות במקביל על Threads שונים. רשימה סטטית הייתה משותפת לכולם וגורמת ל‑Race Condition — השינויים של לקוח אחד היו מתערבבים ונמחקים על ידי לקוח אחר. עם instance, לכל בקשה יש רשימה נפרדת משלה, והבידוד מלא.»</p>
+        </div>
+
+        <div class="callout callout-warn">
+          <div class="callout-title">היו מוכנים: «האם זו טרנזקציה?»</div>
+          <p>תשובה כנה ומדויקת: <code>SaveChanges</code> מריץ את כל הפקודות <strong>על חיבור אחד, ברצף</strong>, ומרוקן את התור בסוף. זה מרכז את כל הכתיבות לנקודה אחת. <strong>הוא לא עוטף אותן ב‑<code>BeginTransaction</code> מפורש</strong>, כך שאין rollback אוטומטי אם פקודה באמצע נכשלת. אם הבוחן ישאל «מה אם השלב השני נכשל?» — תגיד את האמת, ותוסיף ש<em>השדרוג הטבעי</em> הוא לעטוף את הלולאה ב‑OleDbTransaction עם Commit/Rollback. זה מראה הבנה אמיתית.</p>
+        </div>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר</span>
+          <ul class="say-ul">
+            <li>«פעולה אחת לפעמים דורשת כמה כתיבות לטבלאות שונות שחייבות לקרות יחד — למשל הוספת ספר נוגעת ב‑books, ב‑book_authors וב‑book_copies. בניתי מנגנון שאוסף את כל הכתיבות לתור ומריץ אותן יחד.»</li>
+            <li>«בכל אובייקט DAL יש רשימת changes. כשקוראים ל‑Insert, הפקודה לא רצה מיד — היא נכנסת לתור כאובייקט ChangeEntity, שמחזיק את האובייקט שצריך להישמר ו‑delegate — הפניה לפונקציה שתבנה את ה‑SQL מאוחר יותר.»</li>
+            <li>«רק כשקוראים ל‑SaveChanges נפתח חיבור אחד, ובלולאה מפעילים את ה‑delegate של כל פריט — הוא בונה את ה‑SQL ומריץ אותו. כך אפילו פריטים מטבלאות שונות רצים יחד, כי כל אחד יודע בעצמו איך לבנות את ה‑SQL שלו.»</li>
+            <li>«בחרתי שהרשימה תהיה instance ולא static, כי השרת מטפל בכמה לקוחות במקביל. סטטי היה גורם ל‑Race Condition בין הלקוחות; instance נותן לכל בקשה רשימה נפרדת ובידוד מלא.»</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ PBKDF2 ═══════════════ -->
+      <section class="section" id="pbkdf2">
+        <div class="section-head">
+          <span class="kicker">הרחבה · אבטחה</span>
+          <h2><span class="star">⭐</span> הצפנת סיסמאות עם PBKDF2 <span class="depth depth-deep">להעמקה</span></h2>
+        </div>
+        <p class="section-lead">אבטחת המידע. הבוחן יאהב את זה — תדע להסביר בדיוק מה עשית ולמה כל רכיב חשוב.</p>
+
+        <div class="box box-know">
+          <span class="box-tag">קודם כול — Hashing ולא Encryption</span>
+          <p>נקודת מפתח: סיסמאות לא «מצפינים» — <strong>מגבבים (Hash)</strong> אותן. ההבדל:</p>
+          <ul class="clean-ul">
+            <li><strong>הצפנה (Encryption)</strong> היא דו‑כיוונית: עם המפתח אפשר להחזיר את הטקסט המקורי. לא רוצים את זה לסיסמאות — אם מישהו יגנוב את המפתח, כל הסיסמאות חשופות.</li>
+            <li><strong>גיבוב (Hashing)</strong> הוא חד‑כיווני: ממירים את הסיסמה לרצף בתים, ו<strong>אי אפשר להחזיר אחורה</strong>. במסד שמורה רק תוצאת הגיבוב — לעולם לא הסיסמה עצמה.</li>
+          </ul>
+          <p>איך מתחברים אם אי אפשר לפענח? בכניסה, מגבבים את הסיסמה שהוקלדה <em>באותו אופן בדיוק</em>, ומשווים את התוצאה לזו השמורה. אם זהות — הסיסמה נכונה.</p>
+        </div>
+
+        <div class="box box-deep">
+          <span class="box-tag">מה זה PBKDF2 — בדיוק</span>
+          <p><strong>PBKDF2</strong> = Password‑Based Key Derivation Function 2. זו פונקציית גיבוב <strong>שתוכננה במיוחד לסיסמאות</strong>. מה מייחד אותה משלושת הרכיבים שלה:</p>
+          <div class="defense-grid">
+            <div class="defense-card">
+              <div class="defense-num">1</div>
+              <div><b>Salt (מלח) — 128 ביט אקראי</b><p>לכל סיסמה מגרילים salt אקראי שונה, ומשרשרים אותו לסיסמה לפני הגיבוב. כך שתי סיסמאות זהות נותנות גיבוב שונה לגמרי. זה מנטרל מתקפות «טבלת קשת» (Rainbow Tables) — טבלאות מוכנות של גיבובים נפוצים — כי הטבלה תצטרך להיבנות מחדש לכל salt.</p></div>
+            </div>
+            <div class="defense-card">
+              <div class="defense-num">2</div>
+              <div><b>Iterations — 100,000 חזרות</b><p>הגיבוב לא רץ פעם אחת אלא 100,000 פעם. למשתמש לגיטימי זה לא מורגש (מילי‑שניות), אבל לתוקף שמנסה מיליארדי ניחושים זה מאט אותו פי 100,000 — הופך מתקפת brute‑force לבלתי כדאית.</p></div>
+            </div>
+            <div class="defense-card">
+              <div class="defense-num">3</div>
+              <div><b>Key length — 256 ביט</b><p>אורך פלט של 32 בתים (256 ביט) — ארוך מספיק כדי שלא יהיו התנגשויות בפועל.</p></div>
+            </div>
+            <div class="defense-card">
+              <div class="defense-num">4</div>
+              <div><b>השוואה בזמן קבוע</b><p>בבדיקה משווים את הבתים בזמן קבוע (FixedTimeEquals) כדי לא לדלוף מידע דרך זמן התגובה — הגנה מפני Timing Attack (ראו למטה).</p></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="subhead">הקוד — יצירת גיבוב</p>
+        <p>הפורמט שנשמר במסד הוא מחרוזת אחת: <code>"iterations.saltBase64.hashBase64"</code> — שלושה חלקים מופרדים בנקודה. למה לשמור גם את ה‑salt וה‑iterations? כי בכניסה צריך אותם כדי לשחזר את אותו גיבוב בדיוק.</p>
+        <div class="code-block" data-file="LibraryBL / Security / PasswordHasher.cs">
+<pre><code><span class="k">private</span> <span class="k">const</span> <span class="k">int</span> SaltSizeBytes = <span class="n">16</span>;   <span class="c">// 128 ביט</span>
+<span class="k">private</span> <span class="k">const</span> <span class="k">int</span> HashSizeBytes = <span class="n">32</span>;   <span class="c">// 256 ביט</span>
+<span class="k">private</span> <span class="k">const</span> <span class="k">int</span> Iterations    = <span class="n">100000</span>;
+
+<span class="k">public</span> <span class="k">static</span> <span class="k">string</span> HashPassword(<span class="k">string</span> password)
+{
+    <span class="c">// salt אקראי — שונה לכל סיסמה</span>
+    <span class="k">byte</span>[] salt = <span class="k">new</span> <span class="k">byte</span>[SaltSizeBytes];
+    <span class="k">using</span> (<span class="k">var</span> rng = <span class="t">RandomNumberGenerator</span>.Create())
+        rng.GetBytes(salt);
+
+    <span class="k">byte</span>[] hash = Pbkdf2(password, salt, Iterations, HashSizeBytes);
+
+    <span class="c">// שומרים iterations + salt + hash יחד, כדי שנוכל לאמת בעתיד</span>
+    <span class="k">return</span> Iterations + <span class="s">"."</span> + <span class="t">Convert</span>.ToBase64String(salt)
+                      + <span class="s">"."</span> + <span class="t">Convert</span>.ToBase64String(hash);
+}
+
+<span class="k">private</span> <span class="k">static</span> <span class="k">byte</span>[] Pbkdf2(<span class="k">string</span> password, <span class="k">byte</span>[] salt, <span class="k">int</span> iterations, <span class="k">int</span> outputBytes)
+{
+    <span class="k">using</span> (<span class="k">var</span> pbkdf2 = <span class="k">new</span> <span class="t">Rfc2898DeriveBytes</span>(password, salt, iterations))
+        <span class="k">return</span> pbkdf2.GetBytes(outputBytes);   <span class="c">// Rfc2898DeriveBytes = מימוש PBKDF2 ב-.NET</span>
+}</code></pre>
+        </div>
+
+        <p class="subhead">הקוד — אימות בכניסה</p>
+        <div class="code-block" data-file="LibraryBL / Security / PasswordHasher.cs">
+<pre><code><span class="k">public</span> <span class="k">static</span> <span class="k">bool</span> VerifyPassword(<span class="k">string</span> password, <span class="k">string</span> storedValue)
+{
+    <span class="c">// מפרקים את המחרוזת השמורה לשלושת חלקיה</span>
+    <span class="k">string</span>[] parts = storedValue.Split(<span class="s">'.'</span>);
+    <span class="k">if</span> (parts.Length != <span class="n">3</span>) <span class="k">return</span> <span class="k">false</span>;
+
+    <span class="k">int</span> iterations = <span class="k">int</span>.Parse(parts[<span class="n">0</span>]);
+    <span class="k">byte</span>[] salt         = <span class="t">Convert</span>.FromBase64String(parts[<span class="n">1</span>]);
+    <span class="k">byte</span>[] expectedHash = <span class="t">Convert</span>.FromBase64String(parts[<span class="n">2</span>]);
+
+    <span class="c">// מגבבים את הסיסמה שהוקלדה — עם אותו salt ואותו מספר חזרות</span>
+    <span class="k">byte</span>[] actualHash = Pbkdf2(password, salt, iterations, expectedHash.Length);
+
+    <span class="c">// השוואה בזמן קבוע</span>
+    <span class="k">return</span> FixedTimeEquals(actualHash, expectedHash);
+}</code></pre>
+        </div>
+
+        <div class="box box-deep">
+          <span class="box-tag">למה השוואה «בזמן קבוע» — Timing Attack</span>
+          <p>השוואת מערכים רגילה (<code>==</code> בלולאה) עוצרת ברגע שמוצאת בית ראשון שונה. כלומר ככל שהניחוש «קרוב יותר», ההשוואה לוקחת קצת יותר זמן. תוקף מתוחכם יכול למדוד את ההפרשים הזעירים האלה ולשחזר את הגיבוב בית‑בית. <code>FixedTimeEquals</code> תמיד עובר על <strong>כל</strong> הבתים וצובר את ההפרשים ב‑XOR — כך זמן ההשוואה לא תלוי בכמה בתים תאמו, ואין דליפת מידע.</p>
+          <div class="code-block sm" data-file="PasswordHasher.cs · FixedTimeEquals">
+<pre><code><span class="k">int</span> diff = <span class="n">0</span>;
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; a.Length; i++)
+    diff |= a[i] ^ b[i];        <span class="c">// עובר על כל הבתים תמיד</span>
+<span class="k">return</span> diff == <span class="n">0</span>;             <span class="c">// 0 רק אם כולם זהים</span></code></pre>
+          </div>
+        </div>
+
+        <div class="callout callout-key">
+          <div class="callout-title">איפה זה יושב בארכיטקטורה</div>
+          <p>הגיבוב חי ב‑<strong>BL</strong> (<code>PasswordHasher</code>). ה‑<strong>Service</strong> קורא לו לפני שהוא פונה ל‑DAL — כך ה‑<strong>DAL לעולם לא רואה סיסמה גלויה</strong>, רק את הגיבוב. בכניסה, ה‑Service מזריק את <code>VerifyPassword</code> כ‑delegate ל‑DAL, וה‑DAL מריץ אותו בלי להכיר את BL. (ראו <a href="#wf-login">workflow ההתחברות</a>.)</p>
+        </div>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר</span>
+          <ul class="say-ul">
+            <li>«סיסמאות לא מצפינים אלא מגבבים — גיבוב הוא חד‑כיווני, אז גם אם מישהו יגנוב את המסד, הוא לא יוכל לשחזר את הסיסמאות.»</li>
+            <li>«השתמשתי ב‑PBKDF2, פונקציה שתוכננה לסיסמאות. לכל סיסמה יש salt אקראי של 128 ביט — כדי ששתי סיסמאות זהות יקבלו גיבוב שונה ולנטרל Rainbow Tables. הגיבוב רץ 100,000 פעם — כדי להאט תוקף brute‑force. הפלט הוא 256 ביט.»</li>
+            <li>«במסד אני שומר מחרוזת אחת עם מספר החזרות, ה‑salt והגיבוב, כי אני צריך אותם בכניסה כדי לשחזר את אותו חישוב בדיוק ולהשוות.»</li>
+            <li>«וההשוואה היא בזמן קבוע — עוברת תמיד על כל הבתים — כדי לא לדלוף מידע דרך זמן התגובה, מה שמגן מפני Timing Attack.»</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ SQL INJECTION ═══════════════ -->
+      <section class="section" id="sqlinjection">
+        <div class="section-head">
+          <span class="kicker">הרחבה · אבטחה</span>
+          <h2><span class="star">⭐</span> מניעת SQL Injection <span class="depth depth-deep">להעמקה</span></h2>
+        </div>
+        <p class="section-lead">תדע להסביר מה זו המתקפה, ומה בדיוק בקוד שלי מונע אותה.</p>
+
+        <div class="box box-know">
+          <span class="box-tag">מה זו מתקפת SQL Injection</span>
+          <p>זו מתקפה שבה תוקף מזריק קוד SQL זדוני דרך שדה קלט רגיל (למשל תיבת חיפוש או אימייל). הסכנה קיימת כשבונים את שאילתת ה‑SQL על ידי <strong>שרשור מחרוזות עם קלט המשתמש</strong>.</p>
+          <p class="sub-h">דוגמה קלאסית — חיפוש לפי אימייל:</p>
+          <p>אם הייתי כותב כך: <code>"SELECT * FROM users WHERE email = '" + input + "'"</code>, ותוקף היה מקליד בשדה את הטקסט <code>' OR '1'='1</code>, השאילתה הסופית הייתה הופכת ל‑<code>... WHERE email = '' OR '1'='1'</code> — תנאי שתמיד אמת, שמחזיר את <strong>כל</strong> המשתמשים. בגרסאות מסוכנות יותר אפשר אפילו למחוק טבלאות.</p>
+        </div>
+
+        <div class="box box-deep">
+          <span class="box-tag">הפתרון — שאילתות עם פרמטרים (Parameterized Queries)</span>
+          <p>בכל הקוד שלי <strong>אף פעם לא משרשרים קלט משתמש לתוך ה‑SQL</strong>. במקום זה, בטקסט השאילתה שמים <strong>סימן שאלה <code>?</code></strong> כ«מציין מקום» (placeholder), ואת הערך האמיתי מוסיפים בנפרד כ‑<strong>פרמטר</strong> דרך <code>OleDbCommand</code>.</p>
+          <p>למה זה בטוח? כי מנגנון מסד הנתונים מתייחס לערך הפרמטר <strong>כנתון בלבד — לעולם לא כקוד</strong>. גם אם המשתמש יקליד <code>' OR '1'='1</code>, זה ייחשב למחרוזת חיפוש תמימה, ולא יהפוך לחלק מהשאילתה.</p>
+          <p class="callout callout-warn" style="margin-top:14px"><strong>נקודה טכנית על OleDb:</strong> בספק OleDb (של Access) הפרמטרים הם <strong>מיקומיים (positional)</strong> — הם משויכים ל‑<code>?</code> לפי <em>הסדר</em> שבו מוסיפים אותם, לא לפי השם. לכן הסדר של ה‑AddWithValue חייב להתאים לסדר ה‑<code>?</code> בשאילתה.</p>
+        </div>
+
+        <div class="cmp-grid">
+          <div class="cmp-card cmp-bad">
+            <div class="cmp-title">✗ פגיע — שרשור מחרוזות</div>
+            <div class="code-block sm" data-file="כך לא עשיתי">
+<pre><code>cmd.CommandText =
+  <span class="s">"SELECT * FROM users WHERE email = '"</span>
+  + input + <span class="s">"'"</span>;
+<span class="c">// input זדוני נכנס ישר לשאילתה</span></code></pre>
+            </div>
+          </div>
+          <div class="cmp-card cmp-good">
+            <div class="cmp-title">✓ בטוח — פרמטר עם ?</div>
+            <div class="code-block sm" data-file="כך עשיתי בפועל">
+<pre><code>command.CommandText =
+  <span class="s">"SELECT * FROM users WHERE email = ?"</span>;
+command.Parameters.Clear();
+command.Parameters.AddWithValue(<span class="s">"@p_email"</span>, email);
+<span class="c">// הערך מטופל כנתון, לא כקוד</span></code></pre>
+            </div>
+          </div>
+        </div>
+
+        <p class="subhead">דוגמאות אמיתיות מהקוד</p>
+        <p>שליפה לפי מזהה — <code>?</code> + פרמטר:</p>
+        <div class="code-block sm" data-file="LibraryDAL / DbEntities / BooksDB.cs · SelectById">
+<pre><code>command.CommandText = <span class="s">"SELECT * FROM books WHERE book_id = ?"</span>;
+command.Parameters.Clear();
+command.Parameters.AddWithValue(<span class="s">"@book_id"</span>, bookId);</code></pre>
+        </div>
+        <p>הוספה — כמה <code>?</code>, והפרמטרים מתווספים <strong>לפי הסדר</strong>:</p>
+        <div class="code-block" data-file="LibraryDAL / DbEntities / BooksDB.cs · CreateInsertSQL">
+<pre><code>cmd.CommandText = <span class="s">"INSERT INTO books "</span> +
+    <span class="s">"(book_id, title, isbn, publisher_id, publication_year, ...) "</span> +
+    <span class="s">"VALUES (?, ?, ?, ?, ?, ...)"</span>;
+
+cmd.Parameters.Add(<span class="k">new</span> <span class="t">OleDbParameter</span>(<span class="s">"@p_book_id"</span>, <span class="t">OleDbType</span>.VarWChar, <span class="n">36</span>) { Value = b.Id });
+cmd.Parameters.Add(<span class="k">new</span> <span class="t">OleDbParameter</span>(<span class="s">"@p_title"</span>,   <span class="t">OleDbType</span>.VarWChar, <span class="n">255</span>) { Value = (<span class="k">object</span>)b.Title ?? <span class="t">DBNull</span>.Value });
+cmd.Parameters.Add(<span class="k">new</span> <span class="t">OleDbParameter</span>(<span class="s">"@p_isbn"</span>,    <span class="t">OleDbType</span>.VarWChar, <span class="n">20</span>)  { Value = (<span class="k">object</span>)b.Isbn ?? <span class="t">DBNull</span>.Value });
+<span class="c">// ... שאר הפרמטרים, בדיוק לפי סדר ה-? בשאילתה ...</span></code></pre>
+        </div>
+        <p>שים לב שאני גם נוקב ב<strong>סוג</strong> ובאורך כל פרמטר (<code>OleDbType.VarWChar, 255</code>) ומטפל ב‑null עם <code>DBNull.Value</code> — זה גם בטוח וגם מונע שגיאות טיפוס.</p>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר</span>
+          <ul class="say-ul">
+            <li>«SQL Injection היא מתקפה שבה תוקף מזריק קוד SQL דרך שדה קלט. היא אפשרית כשבונים את השאילתה בשרשור מחרוזות עם קלט המשתמש.»</li>
+            <li>«בכל הקוד שלי אני אף פעם לא משרשר קלט לשאילתה. אני שם סימן שאלה כמציין מקום, ומוסיף את הערך בנפרד כפרמטר דרך OleDbCommand. מסד הנתונים מתייחס לערך כנתון בלבד, אף פעם לא כקוד — אז גם קלט זדוני נשאר מחרוזת תמימה.»</li>
+            <li>«ב‑OleDb הפרמטרים מיקומיים, לפי הסדר, אז אני מקפיד שסדר ההוספה יתאים לסדר סימני השאלה בשאילתה.»</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ ASYNC ═══════════════ -->
+      <section class="section" id="async">
+        <div class="section-head">
+          <span class="kicker">הרחבה · תכנות מתקדם</span>
+          <h2><span class="star">⭐</span> קוד אסינכרוני <span class="depth depth-deep">להעמקה</span></h2>
+        </div>
+        <p class="section-lead">שני סוגים של «לא לחסום»: טיימר רקע בשרת, ו‑async/await בלקוחות. תבחין ביניהם — זה מרשים.</p>
+
+        <p class="subhead">א. טיימר רקע בשרת — DispatcherTimer</p>
+        <div class="box box-know">
+          <span class="box-tag">מה צריך לדעת — הבעיה והפתרון</span>
+          <p>הזמנה (reservation) שאושרה נותנת לחבר חלון זמן לאסוף את הספר. אם החלון עבר ואף אחד לא אסף — צריך לבטל את ההזמנה ולשחרר את העותק לאחרים. אני לא רוצה לבדוק את זה ידנית, ולא רוצה לבדוק בכל בקשה. הפתרון: <strong>משימה מתוזמנת שרצה אוטומטית ברקע, פעם בשעה.</strong></p>
+          <p>בחלון ה‑Host אני מפעיל <code>DispatcherTimer</code> — טיימר של WPF שה‑Tick שלו רץ על <strong>חוט ה‑UI</strong>. למה זה טוב כאן? כי הטיימר «מתעורר» בלי לחסום את התוכנית — בין Tick ל‑Tick, החלון ממשיך להגיב והשרת ממשיך לטפל בלקוחות. העבודה עצמה (ניקוי) קצרה.</p>
+        </div>
+        <div class="box box-deep">
+          <span class="box-tag">העידון — תזמון לשעה עגולה</span>
+          <p>לא הסתפקתי ב«כל שעה מרגע ההפעלה». רציתי שהניקוי יקרה ב<strong>שעות עגולות</strong> (10:00, 11:00...). לכן ה‑Tick הראשון מתוזמן בדיוק לשעה העגולה הבאה, ורק אחר כך הטיימר עובר למרווח של שעה.</p>
+        </div>
+        <div class="code-block" data-file="WpfHost / MainWindow.xaml.cs">
+<pre><code><span class="c">// מחשב את הזמן עד השעה העגולה הבאה ומתזמן אליה את ה-Tick הראשון</span>
+<span class="k">private</span> <span class="k">void</span> ScheduleNextRoundHour()
+{
+    <span class="t">DateTime</span> now  = <span class="t">DateTime</span>.Now;
+    <span class="t">DateTime</span> next = <span class="k">new</span> <span class="t">DateTime</span>(now.Year, now.Month, now.Day, now.Hour, <span class="n">0</span>, <span class="n">0</span>).AddHours(<span class="n">1</span>);
+
+    reservationCleanupTimer.Stop();
+    reservationCleanupTimer.Interval = next - now;   <span class="c">// הזמן עד השעה העגולה</span>
+    reservationCleanupTimer.Start();
+}
+
+<span class="c">// רץ פעם בשעה — מנקה הזמנות שפג תוקפן ומשחרר עותקים</span>
+<span class="k">private</span> <span class="k">void</span> ReservationCleanupTimer_Tick(<span class="k">object</span> sender, <span class="t">EventArgs</span> e)
+{
+    reservationCleanupTimer.Stop();
+    <span class="k">try</span>
+    {
+        <span class="k">var</span> serviceImpl = <span class="k">new</span> <span class="t">Service1</span>();
+        serviceImpl.CleanupExpiredReservations();    <span class="c">// קורא ללוגיקה בשרת</span>
+    }
+    <span class="k">catch</span> (<span class="t">Exception</span> ex) { ... }
+    <span class="k">finally</span>
+    {
+        reservationCleanupTimer.Interval = <span class="t">TimeSpan</span>.FromHours(<span class="n">1</span>); <span class="c">// מכאן — כל שעה</span>
+        reservationCleanupTimer.Start();
+    }
+}</code></pre>
+        </div>
+        <p>ה‑<code>Stop()</code> בתחילת ה‑Tick וה‑<code>Start()</code> ב‑<code>finally</code> מבטיחים שלא ירוצו שני ניקויים במקביל גם אם הניקוי ארך זמן. (יש לי גם <code>DispatcherTimer</code> שני, קליל, שמעדכן את שעון ה‑uptime כל שנייה.)</p>
+
+        <div class="callout callout-key">
+          <div class="callout-title">בונוס: WCF עצמו מקבל בקשות במקביל</div>
+          <p>נקודת אסינכרוניות נוספת: WCF מטפל בבקשות של לקוחות שונים <strong>במקביל, על חוטים מתוך ה‑Thread Pool</strong> של המערכת. זו בדיוק הסיבה שרשימת ה‑changes חייבת להיות instance ולא static (ראו <a href="#changes">מנגנון ה‑changes</a>) — כדי שבקשות מקבילות לא ידרכו אחת על השנייה.</p>
+        </div>
+
+        <p class="subhead">ב. async / await בלקוחות</p>
+        <div class="box box-know">
+          <span class="box-tag">מה צריך לדעת</span>
+          <p>קריאה לשרת עוברת ברשת ולוקחת זמן. אם החוט הראשי (חוט ה‑UI) פשוט «יחכה» לתשובה — המסך ייתקע («תקוע», לא מגיב). הפתרון הוא <strong>async/await</strong>: המתודה מסומנת <code>async</code>, ולפני הקריאה האיטית כותבים <code>await</code>. בנקודת ה‑await המתודה «משוחררת» והחוט הראשי חוזר לטפל ב‑UI; כשהתשובה חוזרת מהרשת, הביצוע ממשיך מאותה נקודה — והעדכון למסך קורה בחזרה על חוט ה‑UI.</p>
+        </div>
+        <p>בלקוח ה‑MAUI כל קריאות השרת אסינכרוניות. למשל טעינת הדשבורד:</p>
+        <div class="code-block" data-file="MAUI · Pages/DashboardPage.xaml.cs">
+<pre><code><span class="k">private</span> <span class="k">async</span> <span class="t">Task</span> LoadDashboardAsync()
+{
+    LoadingIndicator.IsRunning = <span class="k">true</span>;   <span class="c">// מציג מחוון טעינה</span>
+    <span class="k">var</span> client = <span class="k">new</span> <span class="t">Service1Client</span>();
+
+    <span class="c">// await — לא חוסם את חוט ה-UI בזמן ההמתנה לרשת</span>
+    <span class="k">var</span> myLoans      = <span class="k">await</span> client.GetMyLoansAsync(memberId);
+    <span class="k">var</span> reservations = <span class="k">await</span> client.GetMyReservationsAsync(memberId);
+    <span class="k">var</span> history     = <span class="k">await</span> client.GetMyLoanHistoryAsync(memberId);
+    <span class="c">// כשהכול חזר — מעדכנים את המסך (חזרה על חוט ה-UI)</span>
+}</code></pre>
+        </div>
+        <p>בלקוח ה‑WPF, רוב הקריאות סינכרוניות (כי הן מהירות), אבל קריאת ה‑AI יכולה לארוך שניות — ולכן דווקא אותה אני מריץ ב<strong>חוט רקע</strong> כדי לא להקפיא את המסך:</p>
+        <div class="code-block sm" data-file="WPF · AiAssistantPage.xaml.cs">
+<pre><code><span class="k">private</span> <span class="k">async</span> <span class="k">void</span> SendMessage()
+{
+    SetBusy(<span class="k">true</span>);
+    <span class="c">// Task.Run מריץ את הקריאה האיטית על חוט רקע; await לא חוסם את ה-UI</span>
+    <span class="k">string</span> response = <span class="k">await</span> <span class="t">Task</span>.Run(() =&gt;
+    {
+        <span class="k">var</span> client = <span class="k">new</span> <span class="t">Service1Client</span>();
+        <span class="k">return</span> client.AskLibraryAssistant(userId, role, text, historyJson);
+    });
+    <span class="c">// ממשיכים כאן על חוט ה-UI — מציגים את התשובה</span>
+}</code></pre>
+        </div>
+
+        <div class="callout callout-warn">
+          <div class="callout-title">הבחנה חשובה — אל תבלבל</div>
+          <p>מנגנון ה‑changes / SaveChanges הוא «דחייה» של פעולות לתור, אבל הוא <strong>סינכרוני</strong> — הוא לא async/await. האסינכרוניות האמיתית בפרויקט היא: (1) טיימר הרקע ב‑Host, (2) ה‑Thread Pool של WCF, ו‑(3) async/await בלקוחות. אם תדע להפריד ביניהם — תרשים מאוד.</p>
+        </div>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר</span>
+          <ul class="say-ul">
+            <li>«בשרת יש משימת רקע מתוזמנת: DispatcherTimer שרץ פעם בשעה ומנקה הזמנות שפג תוקפן ומשחרר את העותקים. תזמנתי אותו לשעות עגולות — ה‑Tick הראשון לשעה העגולה הבאה, ואז כל שעה.»</li>
+            <li>«הטיימר לא חוסם — בין tick לטיק החלון ממשיך להגיב והשרת ממשיך לשרת לקוחות. וחוץ מזה, WCF ממילא מטפל בבקשות מקבילות על חוטים מה‑Thread Pool.»</li>
+            <li>«בלקוחות, קריאה לרשת לוקחת זמן, אז במובייל כל קריאות השרת הן async/await — בנקודת ה‑await חוט ה‑UI משוחרר והמסך לא נתקע. ב‑WPF דווקא את קריאת ה‑AI, שיכולה לארוך שניות, אני מריץ ב‑Task.Run על חוט רקע מאותה סיבה.»</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ AI ═══════════════ -->
+      <section class="section" id="ai">
+        <div class="section-head">
+          <span class="kicker">הרחבה · בינה מלאכותית</span>
+          <h2><span class="star">⭐</span> העוזר החכם (AI) <span class="depth depth-deep">להעמקה</span></h2>
+        </div>
+        <p class="section-lead">עוזר שיחה חכם, שמכיר את נתוני הספרייה האמיתיים. תדע להסביר את כל הזרימה ואת התפקיד של כל מחלקה.</p>
+
+        <div class="box box-know">
+          <span class="box-tag">מה זה ולמה ככה</span>
+          <p>בניתי עוזר AI בצ'אט. ל<strong>חבר</strong> הוא ממליץ על ספרים ועונה על שאלות לגבי החשבון שלו (השאלות, הזמנות, קנסות). ל<strong>ספרן/מנהל</strong> הוא נותן תובנות תפעוליות (כמה השאלות באיחור, קנסות לא שולמו וכו').</p>
+          <p class="sub-h">החלטות תכנון מרכזיות:</p>
+          <ul class="clean-ul">
+            <li><strong>מודל מקומי</strong> — אני מריץ מודל שפה בשם <strong>Gemma</strong> על שרת מקומי בשם <strong>Ollama</strong> (כתובת מ‑App.config, ברירת מחדל <code>http://localhost:11434</code>). למה מקומי? פרטיות (הנתונים לא יוצאים החוצה), אפס עלות API, ועצמאות מהאינטרנט.</li>
+            <li><strong>System Prompt דינמי מבוסס נתונים אמיתיים</strong> — לפני כל שיחה, השרת שולף מה‑DB את הקטלוג ואת נתוני המשתמש, ובונה «הוראת מערכת» (System Prompt) שמכניסה את הנתונים האלה לתוך ההקשר של ה‑AI. <span class="hl">כך ה‑AI ממליץ רק על ספרים שבאמת קיימים בקטלוג</span> — וזה מונע «הזיות» (המצאת ספרים).</li>
+            <li><strong>הגבלת נושא</strong> — ה‑System Prompt מורה ל‑AI לענות רק על ספרים, ספרייה וקריאה, ולסרב בנימוס לכל דבר אחר.</li>
+          </ul>
+        </div>
+
+        <p class="subhead">הזרימה המלאה — מהלחיצה ועד התשובה</p>
+        <div class="flow-steps">
+          <div class="flow-step"><div class="flow-n">1</div><div><b>WPF</b><p>בונה JSON של היסטוריית השיחה וקורא ל‑<code>AskLibraryAssistant</code> (על חוט רקע)</p></div></div>
+          <div class="flow-arrow">←</div>
+          <div class="flow-step"><div class="flow-n">2</div><div><b>Service</b><p>שולף מה‑DB קטלוג + נתוני המשתמש לפי תפקיד</p></div></div>
+          <div class="flow-arrow">←</div>
+          <div class="flow-step"><div class="flow-n">3</div><div><b>AiContextBuilder</b><p>בונה System Prompt דינמי עם הנתונים</p></div></div>
+          <div class="flow-arrow">←</div>
+          <div class="flow-step"><div class="flow-n">4</div><div><b>AiChatHelper</b><p>שולח ל‑Ollama (Gemma) ומחזיר את התשובה</p></div></div>
+        </div>
+
+        <p class="subhead">המחלקות — תפקיד כל אחת</p>
+
+        <p>1️⃣ <strong>Service1.AskLibraryAssistant</strong> — נקודת הכניסה. שולף את ההקשר מה‑DB (כל שליפה ב‑try/catch נפרד, כדי שטבלה חסרה לא תפיל את כל הצ'אט) ומעביר ל‑Builder:</p>
+        <div class="code-block sm" data-file="Service1.cs · AskLibraryAssistant">
+<pre><code><span class="k">public</span> <span class="k">string</span> AskLibraryAssistant(<span class="k">string</span> userId, <span class="k">string</span> role, <span class="k">string</span> userMessage, <span class="k">string</span> historyJson)
+{
+    <span class="t">IList</span>&lt;<span class="t">AiBookLine</span>&gt; catalog = LoadCatalogForAi();   <span class="c">// הקטלוג מה-DB</span>
+    <span class="k">bool</span> isMember = <span class="t">string</span>.Equals(role, <span class="s">"Member"</span>, ...);
+
+    <span class="k">if</span> (isMember)
+        <span class="k">return</span> <span class="t">AiContextBuilder</span>.BuildContextAndAsk(role, userMessage, historyJson,
+            LoadMemberLoanHistoryForAi(userId), LoadMemberCurrentLoansForAi(userId),
+            LoadMemberReservationsForAi(userId), ..., catalog);
+    <span class="c">// אחרת — מסלול ספרן: סופר השאלות/הזמנות/קנסות ומעביר ל-Builder</span>
+}</code></pre>
+        </div>
+
+        <p>2️⃣ <strong>AiContextBuilder</strong> — בונה את ה‑System Prompt לפי תפקיד. זה הלב: כאן הנתונים האמיתיים נכנסים להקשר. המחלקה <strong>לא ניגשת ל‑DB</strong> — היא מקבלת את הנתונים מוכנים:</p>
+        <div class="code-block sm" data-file="AiContextBuilder.cs · בניית הקשר החבר">
+<pre><code>sb.AppendLine(<span class="s">"You are a friendly library assistant..."</span>);
+sb.AppendLine(<span class="s">"You MUST ONLY answer questions related to books, the library, reading..."</span>);
+sb.AppendLine(<span class="s">"When recommending books, ONLY suggest books that appear in the catalog below."</span>);
+<span class="c">// ואז מוסיף את הקטלוג האמיתי ואת ההשאלות/ההזמנות של החבר:</span>
+<span class="k">foreach</span> (<span class="k">var</span> book <span class="k">in</span> catalog)
+    sb.AppendFormat(<span class="s">"- \"{0}\" by {1} | Category: {2} | Available: {3}"</span>,
+        book.Title, book.AuthorNames, book.CategoryName, book.AvailableCopies);</code></pre>
+        </div>
+        <p>(אם הקטלוג גדול מ‑80 ספרים, הוא עובר לפורמט קומפקטי בלי תיאורים — כדי לא לחרוג ממגבלת אורך ההקשר של המודל.) המחלקה גם מפענחת את היסטוריית השיחה מ‑JSON ל‑<code>List&lt;ChatMessage&gt;</code>.</p>
+
+        <p>3️⃣ <strong>AiChatHelper</strong> — התקשורת בפועל מול Ollama:</p>
+        <ul class="clean-ul">
+          <li><strong>HttpClient משותף אחד</strong> (<code>static readonly</code>) שנעשה בו שימוש חוזר לכל הקריאות — כדי לא «לשרוף» sockets.</li>
+          <li><strong>Timeout של 5 דקות</strong> — כי הקריאה הראשונה איטית (טעינת המודל לזיכרון).</li>
+          <li><strong>בדיקת זמינות מקדימה</strong> — «פינג» מהיר לבדוק ש‑Ollama חי, כדי לתת שגיאה ברורה במקום להמתין 5 דקות לכלום.</li>
+          <li><strong>בניית ה‑JSON ידנית</strong> (StringBuilder) ופענוח התשובה ידנית — בלי ספריית סריאליזציה חיצונית. זו החלטה מודעת: שליטה מלאה, פחות תלויות.</li>
+          <li><strong>טיפול בשגיאות עם קידומת <code>[AI_ERROR]</code></strong> — כך הלקוח מזהה שגיאת AI ומציג הודעה ידידותית במקום להתרסק.</li>
+        </ul>
+        <div class="code-block sm" data-file="AiChatHelper.cs">
+<pre><code><span class="k">private</span> <span class="k">static</span> <span class="k">readonly</span> <span class="t">HttpClient</span> _http;
+<span class="k">static</span> AiChatHelper()
+{
+    _http = <span class="k">new</span> <span class="t">HttpClient</span> { Timeout = <span class="t">TimeSpan</span>.FromMinutes(<span class="n">5</span>) }; <span class="c">// הקריאה הראשונה איטית</span>
+}
+
+<span class="c">// בודק ש-Ollama חי לפני ששולחים בקשה כבדה</span>
+<span class="k">if</span> (!IsOllamaReachable(baseUrl))
+    <span class="k">return</span> ERROR_PREFIX + <span class="s">" Could not connect to Ollama..."</span>;
+
+<span class="c">// בונה JSON ידנית, שולח, ומחלץ את message.content מהתשובה</span>
+<span class="k">string</span> body = BuildOllamaRequestJson(model, systemPrompt, history, userMessage);
+response = _http.SendAsync(request).Result;</code></pre>
+        </div>
+        <p>4️⃣ <strong>ChatMessage</strong> — DTO קטן שמייצג הודעה אחת בשיחה (<code>role</code> + <code>content</code>), משמש גם לפענוח ה‑JSON שהלקוח שולח.</p>
+
+        <div class="box box-deep">
+          <span class="box-tag">הצד של הלקוח</span>
+          <p>ב‑WPF, דף ה‑AI שומר את היסטוריית השיחה, מסדרל אותה ל‑JSON, ושולח לשרת. הקריאה רצה ב‑<code>Task.Run</code> (חוט רקע) כדי לא להקפיא את הצ'אט (ראו <a href="#async">אסינכרוני</a>). אם התשובה מתחילה ב‑<code>[AI_ERROR]</code>, מוצגת בועה אדומה עם הודעת שגיאה ידידותית — והשגיאה לא נכנסת להיסטוריה.</p>
+        </div>
+
+        <div class="callout callout-warn">
+          <div class="callout-title">היו מוכנים</div>
+          <p>ה‑AI <strong>תלוי בכך ש‑Ollama רץ מקומית</strong>. אם הוא לא רץ — מקבלים <code>[AI_ERROR]</code> והודעה ברורה. זה לא «AI בענן» מובנה. זו בחירה לטובת פרטיות ועלות. אם יישאל «מה אם המודל ממציא ספר?» — תסביר שה‑System Prompt מורה לו במפורש להמליץ רק מהקטלוג שצורף, מה שמצמצם הזיות.</p>
+        </div>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר</span>
+          <ul class="say-ul">
+            <li>«בניתי עוזר AI בצ'אט שמריץ מודל שפה מקומי — Gemma על שרת Ollama. בחרתי מקומי בשביל פרטיות, אפס עלות, ועצמאות מהאינטרנט.»</li>
+            <li>«הסוד הוא ה‑System Prompt הדינמי: לפני כל שיחה, השרת שולף מה‑DB את הקטלוג ואת נתוני המשתמש, ובונה הוראת מערכת שמכניסה את הנתונים האמיתיים להקשר. כך ה‑AI ממליץ רק על ספרים שבאמת קיימים — זה מונע הזיות.»</li>
+            <li>«הזרימה: הלקוח שולח את ההודעה והיסטוריה כ‑JSON ל‑Service; ה‑Service שולף את ההקשר ומעביר ל‑AiContextBuilder שבונה את ה‑prompt; ו‑AiChatHelper שולח ל‑Ollama ומחזיר את התשובה. AiContextBuilder עצמו לא נוגע ב‑DB — הוא מקבל את הנתונים מוכנים, שמירה על הפרדת השכבות.»</li>
+            <li>«טיפלתי גם במקרי קצה — HttpClient משותף, timeout של 5 דקות לטעינת המודל, בדיקת זמינות מקדימה, ושגיאות עם קידומת [AI_ERROR] שהלקוח מזהה ומציג יפה.»</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ INHERITANCE ═══════════════ -->
+      <section class="section" id="inheritance">
+        <div class="section-head">
+          <span class="kicker">הרחבה · OOP</span>
+          <h2>ירושה ופולימורפיזם <span class="depth depth-some">בינוני</span></h2>
+        </div>
+        <p class="section-lead">ירושה רב‑רמתית, גם בשרת וגם בלקוח. זו אחת ההרחבות, וגם דרישת ליבה (סעיף 6).</p>
+
+        <div class="box box-know">
+          <span class="box-tag">מה צריך לדעת</span>
+          <p><strong>ירושה</strong> = מחלקה «יורשת» שדות והתנהגות ממחלקת בסיס, ומוסיפה/דורסת לפי הצורך. <strong>פולימורפיזם</strong> = אותו קוד בסיס מפעיל מתודה, והגרסה שתרוץ בפועל נקבעת לפי הטיפוס האמיתי של האובייקט (דרך <code>abstract</code>/<code>virtual</code> + <code>override</code>).</p>
+          <p class="sub-h">שלוש היררכיות ירושה אצלי:</p>
+          <div class="layer-grid">
+            <div class="layer-card" style="--lc:#2e73ea">
+              <div class="layer-name">Model</div>
+              <p><code>BaseEntity</code> (מחזיק <code>Id</code> מסוג Guid) → כל הישויות יורשות ממנו: <code>Book</code>, <code>User</code>, <code>Loan</code>, <code>BookCopy</code>…</p>
+            </div>
+            <div class="layer-card" style="--lc:#0fb5ab">
+              <div class="layer-name">DAL</div>
+              <p><code>BaseDB</code> (Select, changes, SaveChanges, abstract methods) → כל מחלקות ה‑DB יורשות: <code>BooksDB</code>, <code>UsersDB</code>, <code>LoansDB</code>…</p>
+            </div>
+            <div class="layer-card full" style="--lc:#8c15e9">
+              <div class="layer-name">UI (WPF)</div>
+              <p><code>CatalogListBasePage</code> — דף בסיס אבסטרקטי שמכיל את כל הלוגיקה המשותפת של מסכי ניהול קטלוג (חיפוש, דפדוף, DataGrid, כפתורי הוסף/ערוך/מחק). שלושה דפים יורשים ממנו: ניהול מחברים, קטגוריות, ומו«לים.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="box box-deep">
+          <span class="box-tag">פולימורפיזם בפעולה — דוגמה קונקרטית</span>
+          <p>הדוגמה הכי יפה היא ב‑<code>BaseDB</code>: המתודה <code>Select()</code> (במחלקת הבסיס) קוראת ל‑<code>NewEntity()</code> ול‑<code>CreateModel()</code>. היא לא יודעת אם היא עובדת על ספרים או על משתמשים — אבל בזכות הפולימורפיזם, כשמריצים אותה דרך <code>BooksDB</code>, רצות הגרסאות שמחזירות ובונות <code>Book</code>, וכשמריצים דרך <code>UsersDB</code> — הגרסאות של <code>User</code>. אותו קוד בסיס, התנהגות שונה לפי הטיפוס. (הקוד מופיע בחלק <a href="#layers">השכבות</a>.)</p>
+          <p>אותו רעיון ב‑UI: <code>CatalogListBasePage</code> כותב את כל הלוגיקה פעם אחת, וכל דף יורש רק «ממלא» את הפרטים הספציפיים שלו (איזו רשימה לטעון, אילו עמודות). הרווח: שלושה מסכים כמעט בחינם, בלי שכפול קוד.</p>
+        </div>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר</span>
+          <ul class="say-ul">
+            <li>«השתמשתי בירושה רב‑רמתית בשלושה מקומות: ב‑Model כל הישויות יורשות מ‑BaseEntity; ב‑DAL כל מחלקות ה‑DB יורשות מ‑BaseDB; וב‑UI שלושה דפי ניהול קטלוג יורשים מדף בסיס אבסטרקטי אחד.»</li>
+            <li>«הפולימורפיזם בא לידי ביטוי יפה ב‑Select של BaseDB — אותו קוד בסיס רץ לכל הטבלאות, אבל בזכות override הוא יוצר ובונה את האובייקט הנכון לכל טבלה. זה חוסך המון שכפול קוד.»</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ OTHER EXTENSIONS ═══════════════ -->
+      <section class="section" id="other-ext">
+        <div class="section-head">
+          <span class="kicker">הרחבות נוספות</span>
+          <h2>Delegate · UserControl · Value Converter</h2>
+        </div>
+        <p class="section-lead">עוד שלוש הרחבות. את הראשונה כבר ראית לעומק; השתיים האחרות הן ברמת UI.</p>
+
+        <p class="subhead">Delegate מתקדם <span class="depth depth-some">בינוני</span></p>
+        <div class="box box-know">
+          <span class="box-tag">מה צריך לדעת</span>
+          <p><strong>delegate</strong> הוא «מצביע לפונקציה» — טיפוס שמחזיק <em>הפניה</em> לשיטה, כך שאפשר להעביר פונקציה כמו פרמטר ולהפעיל אותה מאוחר יותר. השתמשתי בזה בשני מקומות חכמים:</p>
+          <ul class="clean-ul">
+            <li><strong>ב‑ChangeEntity</strong> — כל פריט בתור ה‑changes מחזיק delegate (<code>CreateSql</code>) שיודע לבנות את ה‑SQL שלו מאוחר יותר, בתוך SaveChanges. זה מה שמאפשר לאסוף לתור אחד פעולות מטבלאות שונות. (ההסבר המלא ב‑<a href="#changes">מנגנון ה‑changes</a>.)</li>
+            <li><strong>בהתחברות</strong> — ה‑Service מעביר ל‑DAL את פונקציית בדיקת הסיסמה כ‑<code>Func&lt;string,string,bool&gt;</code> (delegate מובנה), כדי שה‑DAL יוכל לבדוק סיסמה בלי להכיר את מחלקת ה‑BL. (ראו <a href="#wf-login">workflow ההתחברות</a>.)</li>
+          </ul>
+          <p>הרעיון המשותף: <strong>delegate מנתק תלות</strong>. הקוד הקורא לא צריך להכיר את המימוש — רק לקבל «פונקציה שתעשה X» ולהפעיל אותה כשצריך.</p>
+        </div>
+
+        <p class="subhead">UserControl <span class="depth depth-mention">אזכור</span></p>
+        <div class="box box-know">
+          <span class="box-tag">מה צריך לדעת</span>
+          <p><strong>UserControl</strong> הוא פקד מותאם אישית — «רכיב UI לשימוש חוזר» שאני בונה מכמה פקדים בסיסיים ומשתמש בו בכמה מסכים. במקום לשכפל את אותו חלק ממשק, בונים אותו פעם אחת.</p>
+          <p>דוגמה אצלי: <code>MemberPickerOverlay</code> — חלונית קופצת לחיפוש ובחירת חבר (כשספרן מבצע פעולה בשם חבר, למשל השאלה). היא נמצאת בשימוש חוזר בכמה דפים (חיפוש ספרים, פרטי ספר). יש לי גם <code>BookSearchBar</code> (סרגל חיפוש) ו‑overlays נוספים לפרטים.</p>
+          <p>UserControl יכול לחשוף <strong>אירוע</strong> (event) כדי «להחזיר» תוצאה לדף שמשתמש בו — למשל <code>MemberPicked</code> שמופעל כשנבחר חבר. כך הפקד עצמאי ולא תלוי בדף ספציפי.</p>
+        </div>
+
+        <p class="subhead">Value Converter <span class="depth depth-mention">אזכור</span></p>
+        <div class="box box-know">
+          <span class="box-tag">מה צריך לדעת</span>
+          <p><strong>Value Converter</strong> הוא מחלקה שממירה ערך בזמן Data Binding — בין מה ששמור בנתונים לבין מה שמוצג למשתמש. במסד שמור קוד פנימי כמו <code>IN_REPAIR</code>; אני לא רוצה להציג למשתמש מחרוזת מכוערת כזו. ה‑Converter ממיר אותה ל‑«In Repair» תוך כדי התצוגה, בלי לשנות את הנתונים.</p>
+          <div class="code-block sm" data-file="WPF · CodeToDisplayConverter">
+<pre><code><span class="k">public</span> <span class="k">class</span> <span class="t">CodeToDisplayConverter</span> : <span class="t">IValueConverter</span>
+{
+    <span class="k">public</span> <span class="k">object</span> Convert(<span class="k">object</span> value, ...)
+    {
+        <span class="k">if</span> (value <span class="k">is</span> <span class="k">string</span> s &amp;&amp; !<span class="t">string</span>.IsNullOrEmpty(s))
+            <span class="c">// "IN_REPAIR" → "In Repair"</span>
+            <span class="k">return</span> <span class="t">CultureInfo</span>.CurrentCulture.TextInfo
+                      .ToTitleCase(s.Replace(<span class="s">"_"</span>, <span class="s">" "</span>).ToLower());
+        <span class="k">return</span> value;
+    }
+    <span class="k">public</span> <span class="k">object</span> ConvertBack(...) => value;
+}</code></pre>
+          </div>
+          <p>ב‑XAML משתמשים בו כך: מגדירים אותו כמשאב, ובקישור מוסיפים <code>Converter={StaticResource CodeToDisplay}</code>. הוא משמש בתצוגת הסטטוס והמצב של עותקים.</p>
+        </div>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר</span>
+          <ul class="say-ul">
+            <li>«delegate הוא מצביע לפונקציה. השתמשתי בו בשני מקומות: ב‑ChangeEntity, שבו כל פריט מחזיק פונקציה שתבנה את ה‑SQL שלו מאוחר יותר; ובהתחברות, שבה ה‑Service מעביר ל‑DAL את פונקציית בדיקת הסיסמה — כדי שה‑DAL לא יצטרך להכיר את שכבת ה‑BL.»</li>
+            <li>«בניתי UserControls — פקדים לשימוש חוזר, למשל חלונית בחירת חבר — שמשמשים בכמה מסכים וחושפים אירוע כדי להחזיר תוצאה.»</li>
+            <li>«ו‑Value Converter שממיר קודים פנימיים כמו IN_REPAIR לטקסט תצוגה נאה תוך כדי ה‑binding, בלי לשנות את הנתונים.»</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ WORKFLOW: ADD BOOK ═══════════════ -->
+      <section class="section" id="wf-addbook">
+        <div class="section-head">
+          <span class="kicker">Workflow מלא</span>
+          <h2><span class="star">⭐</span> הוספת ספר — מקצה לקצה <span class="depth depth-deep">להעמקה</span></h2>
+        </div>
+        <p class="section-lead">זו הפעולה המייצגת שתפרק מול הבוחן: היא נוגעת בכל השכבות, וגם בכל המנגנונים (multi‑table, changes, delegate, הרשאות). עקוב אחרי המסע — כל תחנה עם הקוד שלה.</p>
+
+        <div class="wf-card wf-primary">
+          <div class="wf-head">
+            <span class="wf-medal">🥇</span>
+            <div>
+              <div class="wf-title">המסע של «הוספת ספר» <span class="muted">— 5 תחנות</span></div>
+              <div class="wf-diff">WPF → Service (הרשאה) → BooksDB (איסוף לתור) → SaveChanges (ריצה) → בחזרה</div>
+            </div>
+          </div>
+
+          <p class="subhead" style="margin-top:6px">תחנה 1 · WPF — איסוף הקלט והקריאה לשרת</p>
+          <p>הספרן ממלא טופס (כותרת, ISBN, מחברים, מספר עותקים…). בלחיצה על «שמור» הקוד אוסף את הערכים, מאמת בסיסי, ושולח לשרת. שים לב שמעבירים את <code>SessionManager.UserId</code> — מי מבצע את הפעולה (לצורך בדיקת ההרשאה בשרת):</p>
+          <div class="code-block sm" data-file="WPF · EditBookWindow.xaml.cs · BtnSave_Click">
+<pre><code><span class="k">string</span> title = (_model.Title ?? <span class="s">""</span>).Trim();
+<span class="k">if</span> (title == <span class="s">""</span>) { ErrTitle.Text = <span class="s">"Title is required."</span>; <span class="k">return</span>; }
+
+<span class="k">var</span> selectedAuthors = ...;  <span class="c">// מזהי המחברים שנבחרו</span>
+
+<span class="k">var</span> client = <span class="k">new</span> <span class="t">ServiceReference1</span>.<span class="t">Service1Client</span>();
+<span class="k">try</span>
+{
+    <span class="k">string</span> err = client.AddBook(<span class="t">SessionManager</span>.UserId, title, isbn, publisherId,
+        year, categoryId, description, selectedAuthors.ToArray(), copies, location);
+
+    <span class="k">if</span> (!<span class="t">string</span>.IsNullOrWhiteSpace(err)) { <span class="t">UiGuards</span>.ShowError(err); <span class="k">return</span>; } <span class="c">// מחרוזת = כשל</span>
+
+    Saved = <span class="k">true</span>;                <span class="c">// ריק = הצלחה</span>
+    <span class="t">UiGuards</span>.ShowSuccess(<span class="s">"Book added successfully."</span>);
+    Close();
+}
+<span class="k">finally</span> { client?.Close(); }</code></pre>
+          </div>
+          <p>חוזה השגיאות בכל המערכת: <strong>מחרוזת ריקה = הצלחה; מחרוזת עם טקסט = הודעת שגיאה למשתמש.</strong> אחרי הצלחה, <code>ManageBooksPage</code> מרענן את הרשימה (<code>if (dlg.Saved) LoadBooks();</code>).</p>
+
+          <p class="subhead">תחנה 2 · Service — בדיקת הרשאה ואז הפניה</p>
+          <p>זו ה«דלת» של השרת. קודם בודקים שהמשתמש הוא צוות פעיל (<code>RequireStaff</code>) — וזו האבטחה האמיתית, שלא תלויה ב‑UI. רק אם עבר, מפנים ל‑DAL:</p>
+          <div class="code-block sm" data-file="Service1.cs · AddBook">
+<pre><code><span class="k">public</span> <span class="k">string</span> AddBook(<span class="k">string</span> performedByUserId, <span class="k">string</span> title, ...)
+{
+    <span class="k">string</span> err;
+    <span class="k">if</span> (RequireStaff(performedByUserId, <span class="k">out</span> err) == <span class="k">null</span>) <span class="k">return</span> err; <span class="c">// הרשאה</span>
+
+    <span class="k">return</span> <span class="k">new</span> <span class="t">BooksDB</span>().AddBook(title, isbn, publisherId, publicationYear,
+        categoryId, description, authorIds, numberOfCopies, location);
+}</code></pre>
+          </div>
+          <p><code>RequireStaff</code> טוען את התפקידים והסטטוס של המשתמש מה‑DAL ובודק ב‑<code>AuthGuard</code> שהוא ספרן/מנהל פעיל. אם לא — מחזיר הודעת שגיאה, והפעולה לא מתבצעת.</p>
+
+          <p class="subhead">תחנה 3 · BooksDB.AddBook — איסוף הכול לתור אחד</p>
+          <p>כאן הקסם של ה‑multi‑table: בונים את הספר, ואז אוספים לאותה רשימת <code>changes</code> גם את המחברים (מ‑<code>BookAuthorsDB</code>) וגם את העותקים (מ‑<code>BookCopiesDB</code>):</p>
+          <div class="code-block" data-file="BooksDB.cs · AddBook">
+<pre><code><span class="k">var</span> book = <span class="k">new</span> <span class="t">Book</span> { Id = <span class="t">Guid</span>.NewGuid().ToString(), Title = title, ... };
+
+<span class="c">// 1) הספר עצמו</span>
+changes.Add(<span class="k">new</span> <span class="t">ChangeEntity</span>(<span class="k">this</span>.CreateInsertSQL, book));
+
+<span class="c">// 2) קישורי מחברים (מטבלת book_authors)</span>
+<span class="k">var</span> bookAuthorsDb = <span class="k">new</span> <span class="t">BookAuthorsDB</span>();
+<span class="k">foreach</span> (<span class="k">var</span> aid <span class="k">in</span> distinctAuthors)
+    bookAuthorsDb.EnqueueInsert(<span class="k">new</span> <span class="t">BookAuthor</span> { BookId = book.Id, AuthorId = aid }, changes);
+
+<span class="c">// 3) עותקים (מטבלת book_copies)</span>
+<span class="k">var</span> copiesDb = <span class="k">new</span> <span class="t">BookCopiesDB</span>();
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">1</span>; i &lt;= numberOfCopies; i++)
+    copiesDb.EnqueueInsert(<span class="k">new</span> <span class="t">BookCopy</span> { BookId = book.Id, CopyNumber = i,
+        Status = <span class="t">CopyStatusCodes</span>.AVAILABLE, ... }, changes);
+
+SaveChanges();        <span class="c">// הכול רץ יחד</span>
+<span class="k">return</span> LastError;     <span class="c">// null אם הצליח</span></code></pre>
+          </div>
+          <p>שלוש פעולות, שלוש טבלאות, רשימה אחת. כל פריט נושא איתו את ה‑delegate שיודע לבנות את ה‑SQL הנכון <em>שלו</em>.</p>
+
+          <p class="subhead">תחנה 4 · SaveChanges — ריצה על חיבור אחד</p>
+          <p>פותחים חיבור פעם אחת, ובלולאה מפעילים את ה‑delegate של כל פריט (שבונה את ה‑SQL) ומריצים. אם משהו נכשל — <code>LastError</code> נקבע. (הקוד המלא ב‑<a href="#changes">מנגנון ה‑changes</a>.)</p>
+          <div class="code-block sm" data-file="BaseDB.cs · SaveChanges (לב הלולאה)">
+<pre><code><span class="k">foreach</span> (<span class="k">var</span> item <span class="k">in</span> changes)
+{
+    cmd.Parameters.Clear();
+    item.CreateSql(item.Entity, cmd);          <span class="c">// בונה את ה-SQL עכשיו</span>
+    <span class="k">if</span> (!<span class="t">string</span>.IsNullOrWhiteSpace(cmd.CommandText))
+        recordsAffected += cmd.ExecuteNonQuery(); <span class="c">// מריץ INSERT</span>
+}</code></pre>
+          </div>
+
+          <p class="subhead">תחנה 5 · בחזרה</p>
+          <p>ה‑<code>LastError</code> חוזר כמחרוזת: <code>BooksDB</code> → <code>Service1</code> → ה‑Proxy → ל‑WPF. אם ריק — הספר נוסף, החלון נסגר, והרשימה מתרעננת. הכל סגר מעגל.</p>
+
+          <div class="wf-closing">בתחנה אחת הזו אתה מדגים: ארכיטקטורה רב‑שכבתית, בדיקת הרשאות בשרת, פעולה רב‑טבלאית, מנגנון ה‑changes, delegates, וחוזה השגיאות האחיד. זו הסיבה שבחרתי דווקא בה ל‑walkthrough.</div>
+        </div>
+
+        <p class="subhead">פעולות אחיות באותה מחלקה <span class="depth depth-ifasked">אם נשאל</span></p>
+        <div class="box box-minor">
+          <p><strong>UpdateBook</strong> — מעדכן את הספר, ואז «כותב מחדש» את המחברים: מוחק את כל הקישורים הישנים (<code>EnqueueDeleteByBookId</code>) ומוסיף את החדשים — הכול באותו תור ו‑SaveChanges אחד. <strong>RetireBook</strong> — ה«מחיקה» הרכה: מסמן את כל העותקים הזכאים כ‑RETIRED (אבל לא נוגע בעותקים שמושאלים כרגע). אין DELETE ישיר לטבלת books — לכן ה‑<code>CreateDeleteSQL</code> שלה מחזיר מחרוזת ריקה.</p>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ WORKFLOW: LOGIN ═══════════════ -->
+      <section class="section" id="wf-login">
+        <div class="section-head">
+          <span class="kicker">Workflow</span>
+          <h2>התחברות (Login) <span class="depth depth-some">בינוני</span></h2>
+        </div>
+        <p class="section-lead">workflow קצר אבל עשיר: כאן רואים את הזרקת ה‑delegate, את ה‑DTO, ואת בחירות האבטחה.</p>
+
+        <div class="wf-card wf-secondary">
+          <div class="wf-head">
+            <span class="wf-medal">🔑</span>
+            <div><div class="wf-title">המסע של ההתחברות</div>
+            <div class="wf-diff">WPF → Service.Login → UsersDB.Login (+ delegate בדיקת סיסמה) → AuthResultDto → SessionManager</div></div>
+          </div>
+
+          <p class="subhead" style="margin-top:6px">תחנה 1 · WPF</p>
+          <p>קוראים ל‑<code>client.Login</code>, מקבלים <code>AuthResultDto</code>, ואם הצליח — שומרים ב‑<code>SessionManager</code> ומנווטים. (הקוד בחלק <a href="#architecture">ארכיטקטורה</a>.)</p>
+
+          <p class="subhead">תחנה 2 · Service — הזרקת ה‑delegate</p>
+          <p>נקודה יפה: ה‑Service מעביר ל‑DAL את <strong>פונקציית בדיקת הסיסמה</strong> כפרמטר (delegate). כך ה‑DAL יכול לבדוק סיסמה <strong>בלי להכיר את מחלקת <code>PasswordHasher</code></strong> שב‑BL — שמירה על כיוון התלות (DAL לא מכיר BL):</p>
+          <div class="code-block sm" data-file="Service1.cs · Login">
+<pre><code><span class="k">public</span> <span class="t">AuthResultDto</span> Login(<span class="k">string</span> email, <span class="k">string</span> password)
+{
+    <span class="c">// מעבירים את VerifyPassword כ-delegate — ה-DAL לא רואה plaintext ולא מכיר את BL</span>
+    <span class="k">return</span> <span class="k">new</span> <span class="t">UsersDB</span>().Login(email, password, <span class="t">PasswordHasher</span>.VerifyPassword);
+}</code></pre>
+          </div>
+
+          <p class="subhead">תחנה 3 · UsersDB.Login</p>
+          <p>שולפים את המשתמש לפי אימייל, מריצים את ה‑delegate לבדיקת הסיסמה, טוענים תפקידים ואת שורת החבר/הספרן, ובונים DTO:</p>
+          <div class="code-block" data-file="UsersDB.cs · Login">
+<pre><code><span class="k">public</span> <span class="t">AuthResultDto</span> Login(<span class="k">string</span> email, <span class="k">string</span> password, <span class="t">Func</span>&lt;<span class="k">string</span>,<span class="k">string</span>,<span class="k">bool</span>&gt; verifyPassword)
+{
+    <span class="k">var</span> user = SelectByEmail(email);
+
+    <span class="c">// אותה הודעה ל"אין אימייל" ול"סיסמה שגויה" — לא לעזור לתוקף לדעת אילו אימיילים קיימים</span>
+    <span class="k">if</span> (user == <span class="k">null</span> || !verifyPassword(password, user.PasswordHash))
+        <span class="k">return</span> <span class="k">new</span> <span class="t">AuthResultDto</span> { IsSuccess = <span class="k">false</span>,
+            ErrorMessage = <span class="s">"The email or password you entered is incorrect."</span> };
+
+    <span class="k">var</span> roles = ... <span class="c">// טוען את התפקידים מ-user_roles</span>
+    <span class="k">var</span> result = <span class="k">new</span> <span class="t">AuthResultDto</span> { IsSuccess = <span class="k">true</span>, UserId = user.Id,
+        Email = user.Email, FirstName = user.FirstName, Roles = roles.ToArray() };
+    <span class="c">// טוען שורת member או librarian לפי התפקיד וממלא ב-DTO ...</span>
+
+    UpdateLastLogin(user.Id, <span class="t">DateTime</span>.Now);  <span class="c">// כתיבה נפרדת לתור</span>
+    SaveChanges();
+    <span class="k">return</span> result;
+}</code></pre>
+          </div>
+
+          <div class="wf-closing">שלוש נקודות שיגרמו לבוחן להרים גבה (לטובה): (1) ה‑delegate שמנתק את ה‑DAL מ‑BL; (2) ה‑DTO שלא כולל את ה‑PasswordHash; (3) אותה הודעת שגיאה בדיוק ל«אין אימייל» ול«סיסמה שגויה» — כדי לא לדלוף לתוקף אילו אימיילים רשומים.</div>
+        </div>
+
+        <div class="box box-minor">
+          <p><strong>הרשמה (RegisterMember)</strong> <span class="depth depth-ifasked">אם נשאל</span> — דוגמה נוספת ל‑multi‑table: ה‑Service מגבב את הסיסמה (<code>PasswordHasher.HashPassword</code>) ומעביר ל‑<code>UsersDB.RegisterMember</code>, שמכניס לתור INSERT ל‑<code>users</code>, ל‑<code>user_roles</code> (תפקיד MEMBER) ול‑<code>members</code> — ואז SaveChanges אחד. שוב: סיסמה מגובבת ב‑BL לפני שה‑DAL רואה אותה.</p>
+        </div>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר</span>
+          <ul class="say-ul">
+            <li>«בהתחברות, ה‑Service מעביר ל‑DAL את פונקציית בדיקת הסיסמה כ‑delegate. כך ה‑DAL בודק את הסיסמה בלי להכיר את מחלקת ההצפנה שב‑BL — שמירה על הפרדת השכבות, כי DAL לא אמור להכיר את BL.»</li>
+            <li>«השרת מחזיר AuthResultDto — אובייקט שמכיל את כל מה שהלקוח צריך (שם, אימייל, תפקידים, מזהה חבר/ספרן), אבל בלי גיבוב הסיסמה.»</li>
+            <li>«שמתי לב לפרט אבטחה: אני מחזיר את אותה הודעת שגיאה בדיוק גם כשאין אימייל כזה וגם כשהסיסמה שגויה — כדי לא לעזור לתוקף לגלות אילו אימיילים רשומים במערכת.»</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ WORKFLOW: BORROW / RETURN ═══════════════ -->
+      <section class="section" id="wf-borrow">
+        <div class="section-head">
+          <span class="kicker">Workflow</span>
+          <h2>השאלה והחזרה <span class="depth depth-some">בינוני</span></h2>
+        </div>
+        <p class="section-lead">דוגמה שמראה איפה «הכללים העסקיים» באמת יושבים, ועוד multi‑table.</p>
+
+        <div class="box box-know">
+          <span class="box-tag">השאלה (BorrowBook) — מה קורה</span>
+          <ol class="clean-ol">
+            <li><strong>בדיקות</strong> — שהחבר קיים ופעיל; ואם ספרן מבצע בשמו — שהספרן פעיל.</li>
+            <li><strong>חוקי ספרייה מההגדרות</strong> — קוראים מ‑<code>library_settings</code> את מקסימום ההשאלות לחבר (ברירת מחדל 3) ואת תקופת ההשאלה בימים (ברירת מחדל 7). אם החבר הגיע למקסימום — מסרבים.</li>
+            <li><strong>בחירת עותק</strong> — מוצאים עותק זמין של הספר.</li>
+            <li><strong>שתי כתיבות יחד</strong> — INSERT לטבלת <code>loans</code> (עם תאריך יעד = היום + תקופת ההשאלה) <em>וגם</em> עדכון סטטוס העותק ל‑BORROWED — שתיהן באותו תור ו‑SaveChanges אחד.</li>
+          </ol>
+          <div class="code-block sm" data-file="LoansDB.cs · BorrowBook (הליבה)">
+<pre><code><span class="k">int</span> maxLoans = ReadIntSetting(<span class="t">SettingKeys</span>.MAX_LOANS_PER_MEMBER, <span class="n">3</span>);
+<span class="k">if</span> (CountActiveLoansByMember(member.Id) &gt;= maxLoans) <span class="k">return</span> <span class="s">"Borrowing limit reached..."</span>;
+
+<span class="k">int</span> loanPeriodDays = ReadIntSetting(<span class="t">SettingKeys</span>.LOAN_PERIOD_DAYS, <span class="n">7</span>);
+<span class="k">var</span> loan = <span class="k">new</span> <span class="t">Loan</span> { CopyId = resolvedCopyId, MemberId = member.Id,
+    LoanDate = now, DueDate = today.AddDays(loanPeriodDays), FineAmount = <span class="n">0</span>m };
+
+changes.Add(<span class="k">new</span> <span class="t">ChangeEntity</span>(<span class="k">this</span>.CreateInsertSQL, loan)); <span class="c">// 1) שורת השאלה</span>
+UpdateCopyStatus(resolvedCopyId, <span class="t">CopyStatusCodes</span>.BORROWED);   <span class="c">// 2) סטטוס העותק</span>
+SaveChanges();                                               <span class="c">// יחד</span></code></pre>
+          </div>
+        </div>
+
+        <div class="box box-know">
+          <span class="box-tag">החזרה (ReturnLoan) — חישוב קנס</span>
+          <p>בהחזרה בודקים שהספר לא הוחזר כבר, מחשבים <strong>קנס לפי ימי איחור</strong> (תעריף יומי מההגדרות), מעדכנים את שורת ההשאלה (תאריך החזרה + סכום הקנס), ומחזירים את העותק ל‑AVAILABLE — שוב, שתי כתיבות באותו SaveChanges. החישוב הוא לפי <em>תאריך בלבד</em>: החזרה ב‑23:59 ביום היעד עדיין בזמן; ב‑00:01 למחרת — יום איחור אחד.</p>
+        </div>
+
+        <div class="callout callout-key">
+          <div class="callout-title">נקודת כנות חשובה — איפה הלוגיקה העסקית</div>
+          <p>רוב הכללים העסקיים (מקסימום השאלות, חישוב קנס, תקופת השאלה) יושבים ב‑<strong>DAL</strong> (<code>LoansDB</code>), ולא ב‑BL. ה‑BL אצלי מרכז אבטחה (hash, הרשאות) ו‑AI. אם הבוחן ישאל על זה — תהיה כן: «ריכזתי את הכללים שצמודים לכתיבות במסד יחד עם הגישה לנתונים, ושמרתי ב‑BL את מה שחוצה‑שכבות כמו אבטחה. אם הייתי מתחיל מחדש, ייתכן שהייתי מוציא חלק מהכללים העסקיים לשכבת ה‑BL.» תשובה כזו מראה בגרות.</p>
+        </div>
+
+        <div class="box box-say">
+          <span class="box-tag">מה אני אומר</span>
+          <ul class="say-ul">
+            <li>«השאלה היא עוד פעולה רב‑טבלאית: אני יוצר שורת השאלה ומעדכן את סטטוס העותק ל‑BORROWED, שתיהן יחד ב‑SaveChanges אחד.»</li>
+            <li>«החוקים — מקסימום השאלות ותקופת ההשאלה — נקראים מטבלת ההגדרות, כך שמנהל יכול לשנות אותם בלי לגעת בקוד.»</li>
+            <li>«בהחזרה אני מחשב קנס לפי ימי איחור, מעדכן את ההשאלה ומחזיר את העותק לזמין. החישוב הוא לפי תאריך, כך שיום היעד עצמו נחשב בזמן.»</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ DECISIONS / WEAK POINTS ═══════════════ -->
+      <section class="section" id="decisions">
+        <div class="section-head">
+          <span class="kicker">בגרות הנדסית</span>
+          <h2>החלטות תכנון ונקודות עדינות <span class="depth depth-ifasked">אם נשאל</span></h2>
+        </div>
+        <p class="section-lead">בוחן מנוסה מחפש לא רק «מה עשית» אלא «האם אתה מבין את ההשלכות». לכל נקודה — תשובה כנה ובוגרת.</p>
+
+        <div class="dec-grid">
+          <div class="dec-card">
+            <div class="dec-q">«למה קראת לזה «אסינכרוני» אם SaveChanges רץ בלולאה רגילה?»</div>
+            <p>הפרדה חשובה: ה‑<strong>batching</strong> של changes הוא <em>דחיית כתיבות</em> (אוסף ואז מריץ יחד) — לא תכנות מקבילי. תכנות אסינכרוני <em>אמיתי</em> אצלי הוא ה‑<code>async/await</code> בלקוחות (MAUI/Blazor), ה‑<code>Task.Run</code> ב‑WPF לקריאות ה‑AI, וה‑<code>DispatcherTimer</code> בשרת. אל תערבב בין השניים — זה בדיוק מה שבוחן יבדוק.</p>
+          </div>
+          <div class="dec-card">
+            <div class="dec-q">«יש לך טרנזקציה ב‑SaveChanges?»</div>
+            <p>לא טרנזקציה מפורשת (<code>BeginTransaction</code>/<code>Rollback</code>). אם פריט באמצע נכשל, הקודמים כבר נכתבו. אני מודע לזה — בהיקף הפרויקט זה מקובל, ושיפור עתידי טבעי הוא לעטוף את הלולאה בטרנזקציית OleDb. <strong>אל תטען</strong> שיש לך rollback אם אין.</p>
+          </div>
+          <div class="dec-card">
+            <div class="dec-q">«למה הלוגיקה העסקית ב‑DAL ולא ב‑BL?»</div>
+            <p>ריכזתי את הכללים שצמודים לכתיבות יחד עם הגישה לנתונים, ושמרתי ב‑BL את החוצה‑שכבות (אבטחה, AI). תשובה בוגרת: «ייתכן שבמערכת גדולה יותר הייתי מפריד את הכללים לשכבת BL.»</p>
+          </div>
+          <div class="dec-card">
+            <div class="dec-q">«למה MS Access ולא SQL Server?»</div>
+            <p>התאמה להיקף הפרויקט ולדרישות — קובץ אחד, אפס התקנה, מספיק לעומס של ספרייה. הגישה דרך OleDb/ADO.NET; מעבר ל‑SQL Server היה דורש בעיקר החלפת ספק החיבור, כי ה‑SQL כבר פרמטרי.</p>
+          </div>
+          <div class="dec-card">
+            <div class="dec-q">«למה basicHttpBinding ב‑WCF?»</div>
+            <p>פשטות ותאימות רחבה (SOAP מעל HTTP) — עובד מ‑WPF, מ‑Blazor וגם מ‑MAUI/אנדרואיד. הגדלתי <code>maxReceivedMessageSize</code> ו‑timeouts בשביל תשובות ה‑AI הארוכות.</p>
+          </div>
+          <div class="dec-card">
+            <div class="dec-q">«מחיקת ספר — DELETE אמיתי?»</div>
+            <p>לא. מחיקה רכה (RETIRED) כדי לשמור היסטוריית השאלות וקנסות. עותק שמושאל כרגע לא «מומת». אין DELETE ישיר ל‑books.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-divider"></div>
+
+<!-- ═══════════════ GLOSSARY ═══════════════ -->
+      <section class="section" id="glossary">
+        <div class="section-head">
+          <span class="kicker">מילון מונחים</span>
+          <h2>הגדרות מהירות במשפט</h2>
+        </div>
+        <p class="section-lead">כשהבוחן זורק מונח — תשובה של משפט אחד, בטוחה ומדויקת.</p>
+
+        <div class="term-grid">
+          <div class="term-card"><div class="term-h">WCF</div><p>תשתית של מיקרוסופט לבניית שירותים מרושתים; אצלי החיבור בין הלקוחות לשרת מעל SOAP/HTTP.</p></div>
+          <div class="term-card"><div class="term-h">DTO</div><p>אובייקט שמעביר רק את הנתונים שהלקוח צריך בין השכבות — בלי חשיפת שדות רגישים כמו גיבוב הסיסמה.</p></div>
+          <div class="term-card"><div class="term-h">Template Method</div><p>תבנית עיצוב: מחלקת בסיס כותבת את השלד, והיורשות ממלאות שלבים אבסטרקטיים. אצלי ב‑BaseDB.Select.</p></div>
+          <div class="term-card"><div class="term-h">Delegate</div><p>מצביע לפונקציה — מאפשר להעביר פונקציה כפרמטר ולהפעיל מאוחר יותר. ב‑ChangeEntity ובבדיקת סיסמה.</p></div>
+          <div class="term-card"><div class="term-h">Polymorphism</div><p>אותו קוד בסיס, התנהגות שונה לפי הטיפוס האמיתי של האובייקט (override).</p></div>
+          <div class="term-card"><div class="term-h">PBKDF2</div><p>אלגוריתם גיבוב סיסמאות איטי במכוון, עם salt ואלפי איטרציות, שמקשה על שבירה ב‑brute‑force.</p></div>
+          <div class="term-card"><div class="term-h">Salt</div><p>ערך אקראי ייחודי לכל סיסמה שנשמר לצידה; מבטיח שגיבוב של אותה סיסמה ייראה שונה אצל משתמשים שונים.</p></div>
+          <div class="term-card"><div class="term-h">SQL Injection</div><p>הזרקת SQL זדוני דרך קלט; נמנעת אצלי ע«י שאילתות פרמטריות (placeholders) במקום שרשור מחרוזות.</p></div>
+          <div class="term-card"><div class="term-h">Parameterized Query</div><p>שאילתה עם מצייני מקום (<code>?</code>) שהערכים מוזרקים אליהם בנפרד כנתונים — לא כקוד.</p></div>
+          <div class="term-card"><div class="term-h">Race Condition</div><p>באג שמתרחש כששני threads ניגשים למשאב משותף בו‑זמנית; נמנע אצלי כי changes הוא instance ולא static.</p></div>
+          <div class="term-card"><div class="term-h">DispatcherTimer</div><p>טיימר WPF שה‑Tick שלו רץ על ה‑UI thread בלי לחסום אותו; אצלי לניקוי שמירות שפג תוקפן כל שעה.</p></div>
+          <div class="term-card"><div class="term-h">async / await</div><p>תחביר להרצת פעולות ארוכות בלי לחסום את ה‑thread; אצלי בלקוחות MAUI/Blazor לקריאות לשרת.</p></div>
+          <div class="term-card"><div class="term-h">Soft Delete</div><p>«מחיקה» ע«י סימון סטטוס (RETIRED) במקום מחיקה פיזית — לשמירת היסטוריה.</p></div>
+          <div class="term-card"><div class="term-h">Junction Table</div><p>טבלת קישור ליחס רבים‑לרבים; אצלי book_authors (ספרים↔מחברים) ו‑user_roles (משתמשים↔תפקידים).</p></div>
+          <div class="term-card"><div class="term-h">UserControl</div><p>פקד UI מותאם לשימוש חוזר; אצלי למשל חלונית בחירת חבר.</p></div>
+          <div class="term-card"><div class="term-h">Value Converter</div><p>ממיר ערך בזמן binding בין הנתונים לתצוגה; אצלי IN_REPAIR ← «In Repair».</p></div>
+          <div class="term-card"><div class="term-h">Ollama / Gemma</div><p>שרת AI מקומי (Ollama) שמריץ מודל שפה (Gemma); מאפשר עוזר AI בלי תלות בענן או מפתח API.</p></div>
+          <div class="term-card"><div class="term-h">System Prompt</div><p>הוראת רקע שמעצבת את התנהגות ה‑AI; אצלי נבנית דינמית לפי תפקיד המשתמש והנתונים.</p></div>
+        </div>
+
+        <div class="final-note">
+          <h3>זכור — שלוש נשימות עמוקות לפני שאתה עונה</h3>
+          <p>אתה בנית את זה. אתה מכיר כל שורה. כשהבוחן שואל — קח רגע, חשוב, וענה בביטחון. אם אינך יודע משהו — «לא מימשתי את זה, אבל הדרך הנכונה הייתה…» היא תשובה מצוינת. בהצלחה, ליאור!</p>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <p>מדריך לימוד לבחינה · מערכת ניהול ספרייה · ליאור אבני</p>
+        <p class="footer-sub">הצלחה בבחינה — אתה מכיר את הפרויקט הזה לעומק. 💪</p>
+      </footer>
+    </main>
+  </div>
+
+  <button id="back-to-top" aria-label="חזרה למעלה">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>
