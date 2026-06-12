@@ -100,6 +100,37 @@
   if (overlay) overlay.addEventListener("click", closeSidebar);
   links.forEach((l) => l.addEventListener("click", closeSidebar));
 
+  /* ---------- 6. החלפת גרסה: עם/בלי טרנזקציה ב‑SaveChanges ---------- */
+  const versionBtn = document.getElementById("version-toggle");
+  const VKEY = "studyguide-savechanges-version"; // "tx" | "notx"
+
+  function applyVersion(mode) {
+    const isTx = mode === "tx";
+    document.body.classList.toggle("show-tx", isTx);
+    if (versionBtn) versionBtn.setAttribute("aria-checked", isTx ? "true" : "false");
+  }
+
+  // load saved choice (default: no transaction = the current/original version)
+  let savedVersion = "notx";
+  try {
+    const v = localStorage.getItem(VKEY);
+    if (v === "tx" || v === "notx") savedVersion = v;
+  } catch (e) {}
+  applyVersion(savedVersion);
+
+  if (versionBtn) {
+    versionBtn.addEventListener("click", () => {
+      const nowTx = !document.body.classList.contains("show-tx");
+      applyVersion(nowTx ? "tx" : "notx");
+      try {
+        localStorage.setItem(VKEY, nowTx ? "tx" : "notx");
+      } catch (e) {}
+      // recompute scroll positions since visible content height changed
+      setActive();
+      setProgress();
+    });
+  }
+
   /* ---------- init ---------- */
   setActive();
   setProgress();

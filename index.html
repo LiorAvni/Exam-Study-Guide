@@ -68,6 +68,18 @@
         <div class="legend-item"><span class="legend-chip" style="background:#0fb5ab"></span> אזכור קצר</div>
         <div class="legend-item"><span class="legend-chip" style="background:#5b6b8c"></span> רק אם נשאל</div>
       </div>
+
+      <div class="version-switch">
+        <div class="version-switch-label">גרסת מנגנון ה‑SaveChanges</div>
+        <button id="version-toggle" type="button" role="switch" aria-checked="false">
+          <span class="vs-track"><span class="vs-thumb"></span></span>
+          <span class="vs-text">
+            <span class="vs-off">ללא טרנזקציה</span>
+            <span class="vs-on">עם טרנזקציה</span>
+          </span>
+        </button>
+        <div class="version-switch-hint">מחליף את כל ההסברים והקוד שקשורים ל‑SaveChanges בין שתי הגרסאות.</div>
+      </div>
     </aside>
 
     <!-- ─────────── CONTENT ─────────── -->
@@ -627,6 +639,7 @@ MemberMenu.Visibility = isStaff ? <span class="t">Visibility</span>.Collapsed : 
         </div>
         <p>שים לב ש‑<code>this.CreateInsertSQL</code> מועבר <strong>בלי סוגריים</strong> — לא קוראים לפונקציה, אלא מעבירים <em>הפניה</em> אליה. זה ה‑delegate.</p>
 
+        <div class="v-notx">
         <p>3️⃣ <strong>SaveChanges</strong> — מריץ את כל התור על חיבור אחד:</p>
         <div class="code-block" data-file="LibraryDAL / Base / BaseDB.cs">
 <pre><code><span class="k">public</span> <span class="k">int</span> SaveChanges()
@@ -658,6 +671,54 @@ MemberMenu.Visibility = isStaff ? <span class="t">Visibility</span>.Collapsed : 
 }</code></pre>
         </div>
         <p>השורה <code>item.CreateSql(item.Entity, cmd)</code> היא הקסם: עכשיו, בזמן השמירה, מפעילים את ה‑delegate שנשמר, והוא בונה את ה‑SQL הנכון (INSERT/UPDATE/DELETE) עבור הישות שלו, על אותו <code>cmd</code> ואותו חיבור. אם delegate משאיר את ה‑<code>CommandText</code> ריק — מדלגים (זה משמש למשל לספרים, שאין להם DELETE ישיר).</p>
+        </div>
+
+        <div class="v-tx">
+        <p>3️⃣ <strong>SaveChanges</strong> — מריץ את כל התור על חיבור אחד, <strong>בתוך טרנזקציה</strong>:</p>
+        <div class="code-block" data-file="LibraryDAL / Base / BaseDB.cs">
+<pre><code><span class="k">public</span> <span class="k">int</span> SaveChanges()
+{
+    <span class="k">int</span> recordsAffected = <span class="n">0</span>;
+    <span class="t">OleDbCommand</span> cmd = <span class="k">new</span> <span class="t">OleDbCommand</span>();
+    <span class="t">OleDbTransaction</span> tx = <span class="k">null</span>;
+    LastError = <span class="k">null</span>;
+    <span class="k">try</span>
+    {
+        <span class="k">this</span>.connection.Open();                       <span class="c">// חיבור אחד לכל התור</span>
+        tx = <span class="k">this</span>.connection.BeginTransaction();     <span class="c">// פותחים טרנזקציה</span>
+
+        cmd.Connection = <span class="k">this</span>.connection;
+        cmd.Transaction = tx;                          <span class="c">// כל פקודה רצה בתוך הטרנזקציה</span>
+
+        <span class="k">foreach</span> (<span class="k">var</span> item <span class="k">in</span> changes)
+        {
+            cmd.Parameters.Clear();
+            item.CreateSql(item.Entity, cmd);          <span class="c">// בונים את ה-SQL (delegate)</span>
+
+            <span class="k">if</span> (!<span class="t">string</span>.IsNullOrWhiteSpace(cmd.CommandText))
+                recordsAffected += cmd.ExecuteNonQuery();
+        }
+
+        tx.Commit();                                   <span class="c">// הכול הצליח → מאשרים את כולן יחד</span>
+    }
+    <span class="k">catch</span> (<span class="t">Exception</span> e)
+    {
+        LastError = e.Message;
+        <span class="k">if</span> (tx != <span class="k">null</span>)
+            <span class="k">try</span> { tx.Rollback(); } <span class="k">catch</span> { } <span class="c">// פקודה נכשלה → מבטלים את כל מה שנכתב</span>
+        recordsAffected = <span class="n">0</span>;
+    }
+    <span class="k">finally</span>
+    {
+        <span class="k">if</span> (tx != <span class="k">null</span>) tx.Dispose();
+        changes.Clear();                               <span class="c">// מרוקנים את התור</span>
+        <span class="k">if</span> (connection.State == <span class="t">ConnectionState</span>.Open) connection.Close();
+    }
+    <span class="k">return</span> recordsAffected;
+}</code></pre>
+        </div>
+        <p>ההבדל מהגרסה הקודמת: לפני הלולאה פותחים <code>BeginTransaction()</code> ומצמידים אותה ל‑<code>cmd.Transaction</code>. כל הפקודות רצות «בתוך» הטרנזקציה אבל <strong>לא נכתבות סופית</strong> עד <code>tx.Commit()</code> בסוף. אם פקודה כלשהי באמצע נכשלת, ה‑<code>catch</code> מבצע <code>tx.Rollback()</code> — וכל מה שנכתב עד אותו רגע <strong>מתבטל</strong>. כך הפעולה כולה היא <strong>«הכול או כלום» (אטומית)</strong>: או שכל הכתיבות מצליחות יחד, או שאף אחת מהן לא נשארת. השורה <code>item.CreateSql(item.Entity, cmd)</code> נשארת הקסם — היא מפעילה את ה‑delegate שבונה את ה‑SQL הנכון לכל ישות.</p>
+        </div>
 
         <p class="subhead">איך פעולה רב‑טבלאית אוספת הכול לתור אחד</p>
         <p>זו הנקודה היפה. ב‑<code>BooksDB.AddBook</code>, אני אוסף לתוך <strong>אותה רשימת changes</strong> גם את ה‑INSERT של הספר, וגם את ה‑INSERTים של המחברים והעותקים — שמגיעים ממחלקות DAL <em>אחרות</em>:</p>
@@ -712,9 +773,14 @@ SaveChanges(); <span class="c">// הכול רץ יחד, על חיבור אחד</
           <p>«בחרתי ב‑instance ולא static בכוונה, כי השרת מטפל בכמה לקוחות במקביל על Threads שונים. רשימה סטטית הייתה משותפת לכולם וגורמת ל‑Race Condition — השינויים של לקוח אחד היו מתערבבים ונמחקים על ידי לקוח אחר. עם instance, לכל בקשה יש רשימה נפרדת משלה, והבידוד מלא.»</p>
         </div>
 
-        <div class="callout callout-warn">
+        <div class="callout callout-warn v-notx">
           <div class="callout-title">היו מוכנים: «האם זו טרנזקציה?»</div>
           <p>תשובה כנה ומדויקת: <code>SaveChanges</code> מריץ את כל הפקודות <strong>על חיבור אחד, ברצף</strong>, ומרוקן את התור בסוף. זה מרכז את כל הכתיבות לנקודה אחת. <strong>הוא לא עוטף אותן ב‑<code>BeginTransaction</code> מפורש</strong>, כך שאין rollback אוטומטי אם פקודה באמצע נכשלת. אם הבוחן ישאל «מה אם השלב השני נכשל?» — תגיד את האמת, ותוסיף ש<em>השדרוג הטבעי</em> הוא לעטוף את הלולאה ב‑OleDbTransaction עם Commit/Rollback. זה מראה הבנה אמיתית.</p>
+        </div>
+
+        <div class="callout callout-key v-tx">
+          <div class="callout-title">«האם זו טרנזקציה?» — כן, אטומית מלאה</div>
+          <p>תשובה בטוחה: כן. <code>SaveChanges</code> פותח <code>OleDbTransaction</code> לפני הלולאה (<code>BeginTransaction()</code>), מצמיד אותה ל‑<code>cmd.Transaction</code>, ומריץ את כל הפקודות בתוכה. רק אם <strong>כולן</strong> הצליחו קוראים ל‑<code>tx.Commit()</code> — ואז הכתיבות נשמרות יחד. אם פקודה כלשהי באמצע נכשלת, ה‑<code>catch</code> קורא ל‑<code>tx.Rollback()</code> ו<strong>מבטל את כל מה שנכתב עד אז</strong>. כך הפעולה היא <strong>«הכול או כלום»</strong>: אי אפשר להישאר עם ספר שנוסף ל‑books אבל בלי העותקים שלו ב‑book_copies. זו בדיוק התכונה ש‑ACID קוראת לה <strong>Atomicity</strong>. בסוף, <code>finally</code> דואג ל‑<code>tx.Dispose()</code>, מרוקן את התור (<code>changes.Clear()</code>) וסוגר את החיבור.</p>
         </div>
 
         <div class="box box-say">
@@ -724,6 +790,7 @@ SaveChanges(); <span class="c">// הכול רץ יחד, על חיבור אחד</
             <li>«בכל אובייקט DAL יש רשימת changes. כשקוראים ל‑Insert, הפקודה לא רצה מיד — היא נכנסת לתור כאובייקט ChangeEntity, שמחזיק את האובייקט שצריך להישמר ו‑delegate — הפניה לפונקציה שתבנה את ה‑SQL מאוחר יותר.»</li>
             <li>«רק כשקוראים ל‑SaveChanges נפתח חיבור אחד, ובלולאה מפעילים את ה‑delegate של כל פריט — הוא בונה את ה‑SQL ומריץ אותו. כך אפילו פריטים מטבלאות שונות רצים יחד, כי כל אחד יודע בעצמו איך לבנות את ה‑SQL שלו.»</li>
             <li>«בחרתי שהרשימה תהיה instance ולא static, כי השרת מטפל בכמה לקוחות במקביל. סטטי היה גורם ל‑Race Condition בין הלקוחות; instance נותן לכל בקשה רשימה נפרדת ובידוד מלא.»</li>
+            <li class="v-tx">«עטפתי את כל הריצה בטרנזקציה: פותח BeginTransaction, מריץ את כל הפקודות, וקורא ל‑Commit רק אם כולן הצליחו. אם משהו נכשל באמצע — Rollback מבטל את הכול. כך הפעולה אטומית: הכול או כלום, ואי אפשר להישאר במצב חצי‑שמור.»</li>
           </ul>
         </div>
       </section>
@@ -1320,6 +1387,7 @@ SaveChanges();        <span class="c">// הכול רץ יחד</span>
           </div>
           <p>שלוש פעולות, שלוש טבלאות, רשימה אחת. כל פריט נושא איתו את ה‑delegate שיודע לבנות את ה‑SQL הנכון <em>שלו</em>.</p>
 
+          <div class="v-notx">
           <p class="subhead">תחנה 4 · SaveChanges — ריצה על חיבור אחד</p>
           <p>פותחים חיבור פעם אחת, ובלולאה מפעילים את ה‑delegate של כל פריט (שבונה את ה‑SQL) ומריצים. אם משהו נכשל — <code>LastError</code> נקבע. (הקוד המלא ב‑<a href="#changes">מנגנון ה‑changes</a>.)</p>
           <div class="code-block sm" data-file="BaseDB.cs · SaveChanges (לב הלולאה)">
@@ -1330,6 +1398,27 @@ SaveChanges();        <span class="c">// הכול רץ יחד</span>
     <span class="k">if</span> (!<span class="t">string</span>.IsNullOrWhiteSpace(cmd.CommandText))
         recordsAffected += cmd.ExecuteNonQuery(); <span class="c">// מריץ INSERT</span>
 }</code></pre>
+          </div>
+          </div>
+
+          <div class="v-tx">
+          <p class="subhead">תחנה 4 · SaveChanges — ריצה על חיבור אחד, בתוך טרנזקציה</p>
+          <p>פותחים חיבור וטרנזקציה פעם אחת, ובלולאה מפעילים את ה‑delegate של כל פריט (שבונה את ה‑SQL) ומריצים. רק אם כולם הצליחו — <code>Commit</code>. אם משהו נכשל — <code>LastError</code> נקבע ו‑<code>Rollback</code> מבטל את כל הכתיבות (הכול או כלום). (הקוד המלא ב‑<a href="#changes">מנגנון ה‑changes</a>.)</p>
+          <div class="code-block sm" data-file="BaseDB.cs · SaveChanges (לב הלולאה)">
+<pre><code>tx = connection.BeginTransaction();            <span class="c">// פותחים טרנזקציה</span>
+cmd.Transaction = tx;
+
+<span class="k">foreach</span> (<span class="k">var</span> item <span class="k">in</span> changes)
+{
+    cmd.Parameters.Clear();
+    item.CreateSql(item.Entity, cmd);          <span class="c">// בונה את ה-SQL עכשיו</span>
+    <span class="k">if</span> (!<span class="t">string</span>.IsNullOrWhiteSpace(cmd.CommandText))
+        recordsAffected += cmd.ExecuteNonQuery(); <span class="c">// מריץ INSERT</span>
+}
+
+tx.Commit();                                   <span class="c">// כולם הצליחו → מאשרים יחד</span>
+<span class="c">// (ב-catch: tx.Rollback() מבטל הכול אם פקודה נכשלה)</span></code></pre>
+          </div>
           </div>
 
           <p class="subhead">תחנה 5 · בחזרה</p>
@@ -1449,6 +1538,7 @@ SaveChanges();                                               <span class="c">// 
         <div class="box box-know">
           <span class="box-tag">החזרה (ReturnLoan) — חישוב קנס</span>
           <p>בהחזרה בודקים שהספר לא הוחזר כבר, מחשבים <strong>קנס לפי ימי איחור</strong> (תעריף יומי מההגדרות), מעדכנים את שורת ההשאלה (תאריך החזרה + סכום הקנס), ומחזירים את העותק ל‑AVAILABLE — שוב, שתי כתיבות באותו SaveChanges. החישוב הוא לפי <em>תאריך בלבד</em>: החזרה ב‑23:59 ביום היעד עדיין בזמן; ב‑00:01 למחרת — יום איחור אחד.</p>
+          <p class="v-tx" style="margin-top:10px"><strong>אטומיות:</strong> מכיוון ש‑SaveChanges עוטף את שתי הכתיבות בטרנזקציה, אי אפשר להישאר במצב שבו שורת ההשאלה נוצרה אבל סטטוס העותק לא התעדכן (או להפך). או ששתיהן נשמרות יחד, או ששתיהן מתבטלות.</p>
         </div>
 
         <div class="callout callout-key">
@@ -1481,9 +1571,13 @@ SaveChanges();                                               <span class="c">// 
             <div class="dec-q">«למה קראת לזה «אסינכרוני» אם SaveChanges רץ בלולאה רגילה?»</div>
             <p>הפרדה חשובה: ה‑<strong>batching</strong> של changes הוא <em>דחיית כתיבות</em> (אוסף ואז מריץ יחד) — לא תכנות מקבילי. תכנות אסינכרוני <em>אמיתי</em> אצלי הוא ה‑<code>async/await</code> בלקוחות (MAUI/Blazor), ה‑<code>Task.Run</code> ב‑WPF לקריאות ה‑AI, וה‑<code>DispatcherTimer</code> בשרת. אל תערבב בין השניים — זה בדיוק מה שבוחן יבדוק.</p>
           </div>
-          <div class="dec-card">
+          <div class="dec-card v-notx">
             <div class="dec-q">«יש לך טרנזקציה ב‑SaveChanges?»</div>
             <p>לא טרנזקציה מפורשת (<code>BeginTransaction</code>/<code>Rollback</code>). אם פריט באמצע נכשל, הקודמים כבר נכתבו. אני מודע לזה — בהיקף הפרויקט זה מקובל, ושיפור עתידי טבעי הוא לעטוף את הלולאה בטרנזקציית OleDb. <strong>אל תטען</strong> שיש לך rollback אם אין.</p>
+          </div>
+          <div class="dec-card v-tx">
+            <div class="dec-q">«יש לך טרנזקציה ב‑SaveChanges?»</div>
+            <p>כן. עטפתי את הלולאה ב‑<code>OleDbTransaction</code>: <code>BeginTransaction()</code> לפני, <code>Commit()</code> אם הכול הצליח, ו‑<code>Rollback()</code> ב‑<code>catch</code> אם פקודה נכשלה. כך הפעולה <strong>אטומית</strong> — הכול או כלום, בלי מצב חצי‑שמור. זו תכונת ה‑Atomicity של ACID. זה חשוב במיוחד לפעולות רב‑טבלאיות כמו הוספת ספר (books + book_authors + book_copies).</p>
           </div>
           <div class="dec-card">
             <div class="dec-q">«למה הלוגיקה העסקית ב‑DAL ולא ב‑BL?»</div>
@@ -1527,6 +1621,8 @@ SaveChanges();                                               <span class="c">// 
           <div class="term-card"><div class="term-h">Race Condition</div><p>באג שמתרחש כששני threads ניגשים למשאב משותף בו‑זמנית; נמנע אצלי כי changes הוא instance ולא static.</p></div>
           <div class="term-card"><div class="term-h">DispatcherTimer</div><p>טיימר WPF שה‑Tick שלו רץ על ה‑UI thread בלי לחסום אותו; אצלי לניקוי שמירות שפג תוקפן כל שעה.</p></div>
           <div class="term-card"><div class="term-h">async / await</div><p>תחביר להרצת פעולות ארוכות בלי לחסום את ה‑thread; אצלי בלקוחות MAUI/Blazor לקריאות לשרת.</p></div>
+          <div class="term-card v-tx"><div class="term-h">Transaction</div><p>קבוצת פקודות DB שרצות כיחידה אחת — «הכול או כלום». Commit מאשר את כולן יחד; Rollback מבטל הכול אם אחת נכשלה. אצלי ב‑SaveChanges.</p></div>
+          <div class="term-card v-tx"><div class="term-h">Atomicity (ACID)</div><p>התכונה שאומרת שטרנזקציה היא בלתי‑מתחלקת: או שכל הכתיבות מצליחות, או שאף אחת לא נשארת. מושגת אצלי ע«י Commit/Rollback.</p></div>
           <div class="term-card"><div class="term-h">Soft Delete</div><p>«מחיקה» ע«י סימון סטטוס (RETIRED) במקום מחיקה פיזית — לשמירת היסטוריה.</p></div>
           <div class="term-card"><div class="term-h">Junction Table</div><p>טבלת קישור ליחס רבים‑לרבים; אצלי book_authors (ספרים↔מחברים) ו‑user_roles (משתמשים↔תפקידים).</p></div>
           <div class="term-card"><div class="term-h">UserControl</div><p>פקד UI מותאם לשימוש חוזר; אצלי למשל חלונית בחירת חבר.</p></div>

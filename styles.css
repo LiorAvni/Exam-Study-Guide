@@ -109,6 +109,55 @@ body {
 .legend-item { display: flex; align-items: center; gap: 8px; }
 .legend-chip { width: 26px; height: 16px; border-radius: 5px; flex-shrink: 0; }
 
+/* ─── version switch (transaction toggle) ─── */
+.version-switch {
+  margin-top: 22px; padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.version-switch-label {
+  font-family: var(--display); font-weight: 700; font-size: 12.5px;
+  letter-spacing: 0.03em; color: rgba(255, 255, 255, 0.55);
+  text-transform: uppercase; margin-bottom: 10px;
+}
+#version-toggle {
+  display: flex; align-items: center; gap: 11px; width: 100%;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px; padding: 9px 12px; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+#version-toggle:hover { background: rgba(255, 255, 255, 0.1); }
+.vs-track {
+  position: relative; width: 42px; height: 23px; flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.2); border-radius: 999px;
+  transition: background 0.25s;
+}
+.vs-thumb {
+  position: absolute; top: 2.5px; right: 2.5px;          /* RTL: starts on the right (off) */
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  transition: transform 0.25s;
+}
+.vs-text { font-family: var(--display); font-weight: 700; font-size: 14px; color: #eaf1ff; }
+.vs-text .vs-on { display: none; }
+.vs-text .vs-off { display: inline; color: rgba(255, 255, 255, 0.78); }
+
+body.show-tx .vs-track { background: var(--cyan); }
+body.show-tx .vs-thumb { transform: translateX(-19px); } /* slide left = on (RTL) */
+body.show-tx .vs-text .vs-on { display: inline; color: var(--cyan-bright); }
+body.show-tx .vs-text .vs-off { display: none; }
+
+.version-switch-hint {
+  margin-top: 9px; font-size: 12px; line-height: 1.5;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* ─── version visibility: default shows the no-transaction version ─── */
+.v-tx { display: none; }
+body.show-tx .v-notx { display: none; }
+body.show-tx .v-tx { display: block; }
+/* list items / inline that should restore inline-ish flow */
+body.show-tx li.v-tx { display: list-item; }
+
 .sidebar-overlay { display: none; }
 
 /* ─── content ─── */
@@ -553,4 +602,66 @@ code:not(.code-block code) {
   .flow-steps { flex-direction: column; }
   .flow-arrow { transform: rotate(-90deg); justify-content: center; }
   #back-to-top { bottom: 18px; left: 18px; }
+}
+
+/* ─── print / PDF ─── */
+@media print {
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* hide all interface chrome (navigation, mobile bar, buttons) */
+  #progress-bar, .mobile-bar, .sidebar, .sidebar-overlay,
+  #back-to-top, .page-footer { display: none !important; }
+
+  html { scroll-behavior: auto; }
+  body {
+    font-size: 12.5px; line-height: 1.5;
+    background: #ffffff !important;          /* clean white paper */
+  }
+
+  /* use the FULL printable width — page margins (set by Chrome) center it */
+  .layout { display: block !important; min-height: 0 !important; }
+  .content { padding: 0 !important; flex: none !important; width: 100% !important; }
+  .hero, .section, .section-divider {
+    max-width: 100% !important; margin: 0 !important;
+  }
+  .hero { padding: 4px 0 10px !important; }
+  .section { padding: 10px 0 !important; }
+
+  /* hard guard against ANY horizontal overflow (was cutting the left edge) */
+  .content, .hero, .section, .box, .wf-card, .dec-card, .callout,
+  .code-block, .order, table, .layer-grid, .term-grid, .dec-grid,
+  .cmp-grid, .glossary, .defense-grid {
+    max-width: 100% !important; overflow: visible !important;
+  }
+
+  /* stack horizontal diagrams so they never run off the edge */
+  .flow-steps { flex-direction: column !important; align-items: stretch !important; }
+  .flow-arrow { transform: rotate(-90deg) !important; justify-content: center !important; }
+
+  /* tables fit the width and wrap their text */
+  table { width: 100% !important; table-layout: fixed; }
+  th, td { word-break: break-word; overflow-wrap: anywhere; }
+
+  /* wrap long code lines so nothing is cut off the edge */
+  .code-block { overflow: visible !important; }
+  .code-block pre, .code-block code {
+    white-space: pre-wrap !important;
+    word-break: break-word !important; overflow-wrap: anywhere !important;
+  }
+  code { overflow-wrap: anywhere !important; }
+
+  /* keep atomic blocks from being split across pages */
+  .box, .dec-card, .term-card, .layer-card, .code-block,
+  .callout, .hstat, .final-note, .qa-item, .cmp-col,
+  .flow-step, .wf-head { page-break-inside: avoid; break-inside: avoid; }
+
+  /* don't strand a heading at the bottom of a page */
+  .section-head, .section-head h2, .subhead, h2, h3 {
+    page-break-after: avoid; break-after: avoid;
+  }
+
+  a { color: inherit !important; text-decoration: none !important; }
 }
